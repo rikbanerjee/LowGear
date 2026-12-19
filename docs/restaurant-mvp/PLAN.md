@@ -1,144 +1,129 @@
-# Restaurant MVP — Build Plan
+# Restaurant MVP — Build Plan (web-first)
 
 Branch: `restaurant-mvp` · Status: planning · Last updated: 2026-12-19
 
 ## 1. What we're building
 
-A platform where a restaurant can:
+A platform where a restaurant onboards itself, adds its menu, and gets a fast, personalized website that takes orders and can be ordered from by people **and by AI agents**.
 
-1. **Onboard** themselves on a web admin portal (sign up, create their restaurant, add details).
-2. **Add their content**: profile, hours, location, branding, menu (categories, items, photos, prices, options).
-3. **Publish** and instantly get a **personalized website** (e.g. `spice-house.lowgear.app`).
-4. **Generate an iOS app** from the same data, branded for them.
-5. **Take and manage orders** from both web and app (customer places order → restaurant accepts → ready → picked up).
-6. **Later:** a **chat assistant** that helps customers order, running on the cheapest model that works —
-   Apple's on-device Foundation Models on iPhone where available, otherwise the LowGear gateway.
+**MVP (decided 2026-12-19):**
+1. **Personalized restaurant website with ordering** — onboarding + admin portal, branded public site, pickup ordering, staff order board.
+2. **Web chat ordering assistant** — helps customers build an order, routed through the LowGear gateway to the cheapest model that works.
+3. **Home-screen install + order alerts** — the site installs like an app (PWA) and sends web push for order status.
+4. **Agent-callable ordering** — each restaurant's menu and ordering exposed to AI assistants (MCP + API + structured data).
 
-Stack: **Flutter** (web + iOS from one codebase), **Supabase** backend. Android comes for free later from the same Flutter code.
+**Why web-first:** most customers order from a given restaurant occasionally and won't install an app for it. They arrive from Google Maps, Instagram, a shared link or a QR code at the counter, so the website is the main channel and must be fast and indexable. Native iOS apps come later (section 9).
+
+**Business model:** subscription; no commission on orders (section 2.6).
 
 ---
 
-## 2. Key decisions (and the gotchas behind them)
+## 2. Key decisions
 
-### 2.1 Two Flutter apps, shared packages
-| App | Platforms | Who uses it |
+### 2.1 Web stack (chosen)
+| Layer | Choice | Why |
 |---|---|---|
-| `admin` | Web (later iPad) | Restaurant owner/staff: onboarding, menu, orders board |
-| `storefront` | Web + iOS | Customers: browse menu, order, track, chat |
+| Framework | **Next.js (App Router, React Server Components), TypeScript** | Server-rendered pages load fast on phones and are fully indexable; one app serves the public sites, the admin portal and the APIs; largest ecosystem and best AI tooling. |
+| UI | **Tailwind CSS + shadcn/ui** | Fast to build; per-restaurant theming through CSS variables generated from branding. |
+| Backend | **Supabase** — Postgres + Row Level Security, Auth, Storage, Realtime | Multi-tenant data isolation in the database, staff/customer auth, menu photos with image transforms, live order board. |
+| Validation & types | **Zod** + generated Supabase types | One schema shared by forms, server actions, chat tools and the agent API. |
+| Chat UI | **Vercel AI SDK** (streaming, tool calling) | Calls the LowGear gateway as an OpenAI-compatible provider. |
+| Agent access | **Remote MCP server** (Streamable HTTP) + OpenAPI + schema.org JSON-LD | Lets ChatGPT/Claude/other agents read menus and place verified orders. |
+| PWA / push | Per-restaurant web app manifest, service worker, **Web Push (VAPID)** via `web-push` | App-like install and alerts without the App Store. |
+| Email / SMS | Resend for receipts and staff emails; Twilio later for SMS | |
+| Hosting | **Vercel** (wildcard subdomain, preview deploys, edge cache; Domains API for custom domains later) | Fastest path for multi-tenant Next.js. Cloudflare is the alternative if hosting cost becomes an issue. |
+| Monorepo | **pnpm + Turborepo** | Shared packages for DB types, ordering logic and agent tools. |
+| Testing | Vitest (unit), Playwright (end-to-end), pgTAP (RLS policies) | Tenant isolation is tested, not assumed. |
 
-Both share `packages/core` (models, Supabase repositories, auth) and `packages/ui` (design system + per-restaurant theming).
-The **storefront is one codebase for every restaurant** — it loads the restaurant's config at runtime (web) or at build time (white-label iOS).
+**Alternatives considered:**
+- *Flutter web* — rejected for the public site: heavy first load on phones and poor indexability, which hurts the main channel.
+- *SvelteKit* — smaller bundles, but smaller ecosystem and less AI/agent tooling.
+- *Astro* — excellent for static content, weaker for the app-like admin and ordering flows.
 
-### 2.2 Backend: Supabase
-- **Postgres + Row Level Security** for multi-tenancy: every row carries `restaurant_id`; staff can only touch their own restaurant; public can read only *published* menus.
-- **Auth** for staff (email magic link / Google) and customers (email/phone OTP, Sign in with Apple on iOS).
-- **Storage** for logos and menu photos (with image transforms for thumbnails).
-- **Realtime** for live order updates (kitchen board + customer order status).
-- **Edge Functions** for checkout/payments webhooks, the SEO shell (below), app-build triggers, and the chat endpoint.
+### 2.2 Multi-tenancy
+- Every tenant row carries `restaurant_id`; RLS lets staff touch only their restaurant and the public read only **published** data.
+- Public URL: `{slug}.<domain>` (placeholder until the domain is chosen). Next.js middleware rewrites the subdomain to `/s/[slug]/…`. Custom domains later via the Vercel Domains API.
+- **Publishing creates a versioned menu snapshot** in one transaction, so the site, chat and agent API always read one consistent version. Staff can still toggle sold-out items and pause ordering instantly, outside of publishing.
+- Public pages are cached per restaurant and **revalidated on publish** (tag-based revalidation), so they're static-fast but never stale.
 
-### 2.3 ⚠️ Flutter web + SEO
-Flutter web renders to a canvas, so search engines see very little and the first load is heavy (~2 MB+).
-For a restaurant site, "pizza near me" discoverability matters.
-**Mitigation for MVP:** an edge function serves a per-restaurant HTML shell *before* Flutter boots, containing
-`<title>`, meta description, Open Graph image, **schema.org `Restaurant` + `Menu` JSON-LD**, address/hours, and a plain-HTML menu in `<noscript>`.
-That gets most of the SEO value. If SEO becomes a priority, swap only the public landing page to a server-rendered stack later; the ordering flow stays Flutter.
+### 2.3 Website speed & discoverability
+- Server-rendered menu in the first HTML response; minimal client JavaScript outside the cart and chat.
+- schema.org `Restaurant` + `Menu` JSON-LD, Open Graph images generated per restaurant, canonical URLs, sitemap per tenant.
+- Targets: Lighthouse mobile performance ≥ 90; menu visible in < 2s on 4G.
+- "Order online" link set up on the restaurant's Google Business Profile during onboarding.
 
-### 2.4 ⚠️ iOS apps — Apple Guideline 4.2.6 and how we handle it
-Apple rejects apps made from a commercial template or app-generation service **unless the content provider (the restaurant) submits them directly**.
-Apple also rejects thin "website wrapper" apps under 4.2 (minimum functionality). So "click a button and we publish an app for every restaurant under our account" is not an option.
+### 2.4 Ordering rules (MVP)
+- Pickup only, ASAP or a time slot within opening hours; guest checkout with phone or email; **pay at pickup**.
+- The server re-prices the cart from the published menu and live availability before confirming; amounts are integer cents; names and prices are snapshotted into the order.
+- **Idempotency key** on order placement so retries never create duplicate tickets.
+- Customer gets an order number and an unguessable private status link.
+- Status flow: `pending → accepted → preparing → ready → completed` (or `rejected` / `cancelled`); transitions enforced server-side with an audit trail.
 
-**Chosen approach: two tracks from one Flutter codebase.**
+### 2.5 One shared tool layer for chat and agents
+The web chat assistant and external AI agents use **the same set of tools** in `packages/ordering-tools`, so the logic is written and tested once:
+`search_menu`, `get_item`, `check_hours`, `quote_cart(items, options)`, `add_to_cart` / `remove_from_cart` (chat only), `create_order_intent`, `get_order_status`.
 
-**Track A — one LowGear app, under our Apple account (launch first).**
-- A single customer app (working name "LowGear Eats") that holds every published restaurant. Apple allows this kind of multi-restaurant app.
-- Each restaurant's website gets a "Get the app" link / QR code that deep-links (Universal Links) straight into *that* restaurant inside the app, already in its branding. The customer never has to browse other restaurants.
-- One App Store review, one build, menu changes are live without resubmitting.
-- Native value beyond the website: order-status push notifications, Apple Pay, Sign in with Apple, saved favorites and one-tap reorder, and later the on-device chat assistant.
-- Later option: **App Clips** for the same app — a customer scans a QR code at the counter and orders without installing the full app, with per-restaurant title and image. (Check Flutter App Clip size limits before committing.)
+**Web chat assistant (MVP 2):**
+- Answer plain menu questions ("anything vegetarian?", "do you have paneer?") **without a model**, using Postgres full-text + trigram search (pgvector for fuzzy "something spicy and light" later).
+- Only call a model for understanding requests and building the cart; LowGear routes to the cheapest model that works and escalates rarely. Restaurant context (menu, allergens, hours, policies) is prepared at publish time, matching LowGear's upfront-context design.
+- The assistant **proposes** cart changes; the customer confirms and checks out through the normal flow. Allergen and ingredient answers come only from restaurant data; otherwise it says it doesn't know and suggests asking staff.
+- Log engine, model, tokens, cost and outcome per message → LowGear usage dashboard; enforce the plan's monthly message allowance.
 
-**Track B — the restaurant's own branded app (premium tier, after the pilot).**
-- Same storefront code, built with that restaurant's name, icon, colors and a fixed `restaurant_id`.
-- Published under the **restaurant's own Apple Developer Program membership** as an organization (needs a D-U-N-S number; the store listing then shows *their* name as seller). They pay Apple's annual fee.
-- They give LowGear access: add us to their App Store Connect team, or create an App Store Connect API key for our pipeline. CI (GitHub Actions macOS + fastlane) signs with their certificates and uploads to *their* TestFlight. They (with our help) press submit.
-- The app content is fetched at runtime, so menu edits never need a new build; we only rebuild for app-version updates.
-- Every branded app is reviewed on its own, so expect occasional rejections; keep each one feature-complete, not a shell.
+**Agent-callable ordering (MVP 4):**
+- Per-restaurant remote MCP endpoint (e.g. `https://<domain>/s/{slug}/mcp`) plus an OpenAPI spec and an `agents.json`/`llms.txt`-style discovery file.
+- Read tools are open (menu, hours, quotes). **Placing an order requires human verification:** `create_order_intent` returns a confirm link or sends an SMS/email code to the customer; the order reaches the kitchen only once confirmed. Prevents fake/no-show orders on pay-at-pickup.
+- Rate limits per agent and per phone number; restaurant can turn agent ordering off.
+- Align the schema with the **Bazaar Protocol / RetailAgentOS** so restaurants are orderable agent-to-agent.
 
-**Why this order:** Track A gets every restaurant on iOS on day one with zero Apple paperwork for them, and it proves the native experience. Track B is the upsell for restaurants that want their own App Store listing, once one pilot restaurant has gone through the account and review process once.
+### 2.6 Pricing & payments
+**Subscription, no commission on orders** — a selling point against marketplace apps that take a cut of every order.
 
-### 2.5 Pricing & payments
-**Business model: subscription.** Restaurants pay LowGear a monthly (or discounted annual) subscription. LowGear takes **no cut of orders**, a selling point against marketplace apps that charge a commission per order.
+1. **Restaurant → LowGear:** Stripe Billing (Checkout + Customer Portal). A verified webhook is the only writer of `subscriptions`; features are gated by plan, checked server-side.
+2. **Customer → Restaurant:** pay at pickup for MVP; Stripe Connect (Express) later, with money going straight to the restaurant and no application fee.
 
-Two separate money flows:
-1. **Restaurant → LowGear (subscription):** Stripe Billing (Checkout + Customer Portal for card changes, upgrades, cancellation). A verified webhook keeps `subscriptions` in sync; features are gated by plan, checked server-side.
-2. **Customer → Restaurant (food orders):** below. No platform fee.
-
-Suggested tier shape (prices TBD):
+Suggested tiers (prices TBD):
 | Tier | Includes |
 |---|---|
-| **Starter** | Branded website, menu manager, pickup ordering, orders board, listing in the LowGear app (Track A) |
-| **Pro** | Starter + the restaurant's own branded iOS app (Track B build, upload and update service) |
-| **Pro + AI** | Pro + chat ordering assistant with a monthly message allowance (covers hosted-model costs; on-device Apple model use costs us nothing) |
+| **Starter** | Branded website, menu manager, pickup ordering, order board, home-screen install + alerts, agent-callable ordering |
+| **Pro + AI** | Starter + web chat ordering assistant with a monthly message allowance (covers hosted-model costs) |
+| **Later: App** | Restaurant's own branded iOS app |
 
-Free trial (e.g. 14 days) with no card needed to start onboarding. If payment fails, after a grace period ordering pauses and the site says so, rather than disappearing; data is kept so reactivation restores everything.
-The pilot restaurant can run without billing; billing ships before the second, paying restaurant.
-
-**Customer payments for orders:**
-- Food is a physical good, so **no Apple in-app purchase** — Stripe / Apple Pay is fine.
-- **Stripe Connect (Express)**: each restaurant is a connected account; order money goes straight to them with no application fee (we earn from subscriptions).
-- **MVP shortcut:** support "pay at pickup" first so ordering can ship before Stripe onboarding is done.
-
-### 2.6 Chat ordering assistant (fits LowGear's model)
-- Restaurant context is prepared **upfront** (menu, allergens, hours, policies, upsell rules) — same as LowGear's "vendor sets context ahead of time" design.
-- **Routing:** iOS 26+ with Apple Intelligence → on-device Foundation Models (free, private, offline-ish). Otherwise → LowGear gateway, which picks the cheapest model and escalates only when needed. Log model + cost per answer.
-- The model **never places orders itself.** It calls tools; the customer confirms with a tap.
-  Tools: `search_menu`, `get_item`, `add_to_cart(item, options, qty)`, `remove_from_cart`, `view_cart`, `get_hours`, `start_checkout`.
-- Flutter plugins for Foundation Models exist (e.g. `flutter_foundation_models`); wrap behind our own `AssistantEngine` interface so we can swap plugins or write our own Swift channel.
+Free trial with no card to start onboarding. After a failed payment and grace period, ordering pauses and the site says so; data is kept. **The pilot runs without billing; billing ships before the second restaurant.**
 
 ---
 
 ## 3. Architecture
 
 ```
-                 ┌────────────────────────── Supabase ──────────────────────────┐
- Admin (Flutter  │  Auth   Postgres+RLS   Storage   Realtime   Edge Functions   │
- web) ──────────►│                                         ├─ seo-shell         │
-                 │                                         ├─ checkout / stripe │
- Storefront ────►│                                         ├─ build-app trigger │
- (Flutter web,   │                                         └─ assistant ────────┼──► LowGear gateway
-  per tenant)    └──────────────────────────────────────────────────────────────┘     (cheapest model)
-                        ▲                                   ▲
- Storefront iOS ────────┘    on-device Foundation Models ◄──┘ (iOS 26+, tried first)
- (white-label build)
-                 GitHub Actions (macOS) + fastlane ──► TestFlight / App Store (restaurant's account)
+ Customers ─► {slug}.<domain> ─┐                         ┌──────────── Supabase ────────────┐
+ (browser / installed PWA)     │   ┌─ Next.js on Vercel ─┐│ Postgres + RLS · Auth · Storage   │
+                               ├──►│ public site (SSR)   ││ Realtime (order board)            │
+ Staff ─► <domain>/admin ──────┤   │ admin portal        │├───────────────────────────────────┘
+                               │   │ order + push APIs   │
+ AI agents ─► /s/{slug}/mcp ───┘   │ chat route ─────────┼──► LowGear gateway (cheapest model)
+                                   │ MCP / OpenAPI       │
+                                   └─────────────────────┘──► Web Push · Resend (email)
 ```
-
-Tenant resolution on web: `{slug}.lowgear.app` → look up restaurant by slug (custom domains later via CNAME).
-Tenant on iOS: baked-in `restaurant_id` + theme from a build-time config file.
 
 ---
 
-## 4. Repo layout (Flutter monorepo, managed with melos)
+## 4. Repo layout
 
 ```
 lowgear/
   apps/
-    admin/                # Flutter web — restaurant portal
-    storefront/           # Flutter web + iOS — customer site/app
+    web/                    # Next.js: public sites, /admin, APIs, MCP endpoint
   packages/
-    core/                 # models (freezed), repositories, auth, cart logic
-    ui/                   # design system, RestaurantTheme from brand config
-    assistant/            # AssistantEngine: FoundationModelsEngine, LowGearEngine
+    db/                     # generated Supabase types, typed queries
+    ordering/               # cart pricing, validation (Zod), order state machine
+    ordering-tools/         # shared tools for chat assistant + MCP/agent API
+    ui/                     # shadcn components + RestaurantTheme
   supabase/
-    migrations/           # SQL schema + RLS policies
-    functions/            # edge functions (seo-shell, checkout, stripe-webhook, assistant, build-app)
-    seed.sql              # demo restaurant for local dev
-  tooling/
-    white_label/          # script: tenant config → icons, bundle id, name, colors
-    fastlane/
+    migrations/             # schema + RLS policies
+    tests/                  # pgTAP policy tests
+    seed.sql                # demo restaurants (two tenants to test isolation)
   docs/restaurant-mvp/
 ```
-
-State management: Riverpod. Routing: go_router. Models: freezed + json_serializable.
 
 ---
 
@@ -146,92 +131,89 @@ State management: Riverpod. Routing: go_router. Models: freezed + json_serializa
 
 | Table | Key columns |
 |---|---|
-| `restaurants` | id, slug, name, description, cuisine, phone, address, lat/lng, timezone, status (`draft`/`published`), stripe_account_id |
+| `restaurants` | id, slug, name, description, cuisine, phone, address, lat/lng, timezone, status, ordering_paused, agent_ordering_enabled |
 | `restaurant_members` | restaurant_id, user_id, role (`owner`/`manager`/`staff`) |
 | `branding` | restaurant_id, logo_url, cover_url, primary_color, accent_color, font |
-| `opening_hours` | restaurant_id, weekday, opens_at, closes_at (+ `special_hours` for holidays) |
+| `opening_hours` / `special_hours` | restaurant_id, weekday or date, opens_at, closes_at |
 | `menu_categories` | id, restaurant_id, name, position, is_active |
 | `menu_items` | id, category_id, name, description, price_cents, photo_url, dietary_tags[], allergens[], is_available, position |
 | `modifier_groups` / `modifiers` | e.g. "Spice level" (required, pick 1) → Mild/Medium/Hot (+price) |
-| `customers` | id, user_id, name, phone, email |
-| `orders` | id, restaurant_id, customer_id, status, type (`pickup` first), pickup_time, subtotal/tax/tip/total_cents, payment_status, source (`web`/`ios`/`chat`) |
+| `menu_snapshots` | restaurant_id, version, published_at, data (jsonb) — what the site, chat and agents read |
+| `customers` | id, name, phone, email (no public read) |
+| `orders` | id, restaurant_id, customer_id, number, status, pickup_time, totals (cents), currency, payment_status, source (`web`/`chat`/`agent`), idempotency_key, status_token |
 | `order_items` | order_id, menu_item_id, name_snapshot, unit_price_cents, qty, modifiers_snapshot (jsonb), notes |
-| `plans` | id, name, stripe_price_id, interval, features (jsonb: `own_ios_app`, `assistant`, `assistant_msgs_per_month`, …) |
-| `subscriptions` | restaurant_id, plan_id, stripe_customer_id, stripe_subscription_id, status (`trialing`/`active`/`past_due`/`canceled`), trial_ends_at, current_period_end |
-| `app_builds` | restaurant_id, platform, bundle_id, version, status, store_account_ref, log_url |
+| `order_events` | order_id, from_status, to_status, actor, at |
+| `order_intents` | id, restaurant_id, agent_id, cart (jsonb), verification_method, expires_at, confirmed_order_id |
+| `push_subscriptions` | id, restaurant_id, customer_id or user_id, endpoint, keys, created_at |
+| `plans` / `subscriptions` | plan features (jsonb); Stripe customer/subscription IDs, status, trial_ends_at, current_period_end |
 | `assistant_logs` | restaurant_id, session_id, engine, model, tokens, cost, latency, outcome |
-
-Order status flow: `pending → accepted → preparing → ready → completed` (or `rejected` / `cancelled`).
-Prices and item names are **snapshotted** into `order_items` so menu edits never change past orders.
+| `agent_requests` | restaurant_id, agent_id, tool, status, at (for rate limits and analytics) |
 
 ---
 
 ## 6. Phases
 
-Sizes are rough for one builder: **S** ≈ a few days, **M** ≈ 1–2 weeks, **L** ≈ 2–4 weeks.
+Sizes for one builder: **S** ≈ a few days, **M** ≈ 1–2 weeks, **L** ≈ 2–4 weeks.
 
 ### Phase 0 — Foundations (S)
-- melos monorepo, both Flutter apps scaffolded, shared packages, lint/format, CI (analyze + test).
-- Supabase project + local dev (`supabase start`), first migration, seed demo restaurant.
-- **Exit:** both apps run locally against local Supabase; CI green.
+pnpm + Turborepo, Next.js app, Tailwind + shadcn, local Supabase, first migration with RLS, two seeded tenants, pgTAP isolation tests, CI (typecheck, lint, test), Vercel preview deploys with a placeholder wildcard domain.
+**Exit:** both seeded restaurants render on their own subdomains; tenant A can't read tenant B in tests.
 
-### Phase 1 — Onboarding & admin portal (M)
-- Staff sign-up/login → "Create your restaurant" wizard: name & slug → address/phone/hours → logo, cover, colors → first menu category + items.
-- Menu manager: categories (drag to reorder), items with photo upload, modifiers, availability toggle ("86 this item").
-- Live preview pane + **Publish** button.
-- Billing (before the second restaurant): trial on sign-up, Stripe Checkout, Customer Portal link, `stripe-webhook` syncs `subscriptions`, plan-based feature gates.
-- **Exit:** a real restaurant can go from zero to a published menu in under 15 minutes.
+### Phase 1 — Onboarding & admin portal (M) · MVP 1
+Staff sign-up → create restaurant wizard (name/slug → address, hours → logo, cover, colors → first category and items), menu manager (reorder, photos, modifiers, sold-out toggle), live preview, **Publish** (snapshot + revalidate).
+**Exit:** a real restaurant goes from zero to a published menu in under 15 minutes without help.
 
-### Phase 2 — Personalized storefront website (M)
-- Tenant resolution by subdomain; theme generated from branding.
-- Pages: home (hero, hours, open/closed now, location), menu (category tabs, search, dietary filters), item detail.
-- `seo-shell` edge function (meta, OG, JSON-LD, noscript menu).
-- **Exit:** `{slug}.lowgear.app` loads in < 3s on mobile, looks like *their* brand, menu is indexable.
+### Phase 2 — Personalized website (M) · MVP 1
+Subdomain routing, branded theme, home (hours, open now, map, call), menu (categories, search, dietary filters), item detail, JSON-LD, OG images, sitemap.
+**Exit:** Lighthouse mobile ≥ 90; menu indexable; looks like *their* brand.
 
-### Phase 3 — Ordering & order management (L)
-- Cart (with modifiers + notes), pickup-time picker respecting hours, checkout (guest or OTP login).
-- Payment: pay-at-pickup first → Stripe Connect + Apple Pay/Google Pay on web.
-- Admin **orders board** (realtime, sound alert, accept/reject with ETA, mark ready/completed), order history.
-- Customer order-status page with live updates; email/SMS receipt.
-- **Exit:** pilot restaurant takes real orders end-to-end for a week.
+### Phase 3 — Ordering & order board (L) · MVP 1
+Cart with modifiers and notes, pickup time, guest checkout, pay at pickup, server re-pricing, idempotent placement, status page, email receipt; admin order board on Realtime with sound alert, accept with ETA / reject, ready, complete, history.
+**Exit:** pilot restaurant takes real orders end-to-end for a week.
 
-### Phase 4 — LowGear iOS app, Track A (M)
-- Same `storefront` code on iOS as one multi-restaurant app under our account; Universal Links from each restaurant's site open that restaurant directly in its branding.
-- Sign in with Apple, Apple Pay, push notifications (order accepted/ready), reorder & favorites.
-- **Exit:** app approved on the App Store; pilot restaurant's customers order through it.
+### Phase 4 — Home-screen install + alerts (S–M) · MVP 3
+Per-restaurant manifest and icons, service worker (offline menu shell), install prompt (with "Add to Home Screen" guidance on iPhone, where web push only works once installed), web push for order accepted/ready, staff push for new orders.
+**Exit:** an installed customer gets "your order is ready" on their phone.
 
-### Phase 5 — "Generate my app", Track B (M)
-- Do the first branded app by hand with the pilot restaurant (their Apple account, D-U-N-S, review), then automate what was repeated.
-- Admin page: "Get your iOS app" → collects app name, icon (auto-generated from logo if needed), and App Store Connect API key for their account.
-- `tooling/white_label` writes tenant config → bundle id, display name, icons, launch screen, colors.
-- GitHub Actions macOS runner + fastlane builds, signs and uploads to *their* App Store Connect; status tracked in `app_builds`.
-- **Exit:** one click from admin → build appears in the restaurant's TestFlight.
+### Phase 5 — Web chat ordering assistant (M) · MVP 2
+`packages/ordering-tools`, model-free menu answers, LowGear routing, cart proposals with confirm, cost logging, plan allowance.
+**Exit:** "two spicy chicken biryanis and a mango lassi for 7pm" produces a correct cart to confirm; most messages handled by the cheapest tier or no model.
 
-### Phase 6 — Chat ordering assistant (M–L)
-- `packages/assistant` with `AssistantEngine` interface; `FoundationModelsEngine` (iOS 26+) and `LowGearEngine` (web + fallback).
-- Restaurant context pack built from menu/hours/policies at publish time.
-- Tool calling into cart; confirm-before-checkout UI; per-answer model/cost logging → LowGear usage dashboard.
-- **Exit:** a customer can say "two spicy chicken biryanis and a mango lassi for 7pm" and get a correct cart to confirm, mostly on the cheapest engine.
+### Phase 6 — Agent-callable ordering (M) · MVP 4
+MCP endpoint and OpenAPI using the same tools, discovery file, order intents with customer verification, rate limits, per-restaurant on/off, Bazaar Protocol alignment.
+**Exit:** an external AI assistant reads the pilot's menu and places an order that reaches the kitchen only after the customer confirms.
+
+### Then — Billing (S–M), before restaurant #2
+Plans, trial, Stripe Checkout, Customer Portal, webhook, feature gates, ordering-paused state.
 
 ---
 
 ## 7. Out of scope for MVP
-Delivery & driver dispatch · table reservations · POS integrations (Square/Toast/Clover) · multi-location chains · loyalty/coupons · Android store release · dine-in QR ordering (good fast follow — reuses storefront).
+Online payments (Stripe Connect) · delivery · reservations · POS integrations · multi-location chains · loyalty/coupons · custom domains · SMS/phone ordering agent · native apps.
 
----
+## 8. Strong next candidates after MVP
+1. **SMS / missed-call ordering agent** — restaurants lose orders when they can't answer the phone during the rush.
+2. **Online payments** via Stripe Connect + Apple Pay / Google Pay on the web.
+3. **Custom domains** for restaurants that already own one.
+4. **Dine-in QR ordering** — reuses the storefront.
 
-## 8. Open questions for Rik
-1. **Pilot restaurant** — do we have one lined up? Their cuisine/menu size shapes the menu editor.
-2. **Domain** — `lowgear.app` subdomains, or a separate brand for the restaurant product?
-3. **Payments at launch** — pay-at-pickup only, or Stripe from day one?
-4. ~~iOS route~~ — **Proposed:** Track A (one LowGear app) first, Track B (restaurant's own app) as the Pro upsell. Open: the LowGear app's customer-facing name.
-5. ~~Pricing model~~ — **Decided 2026-12-19: subscription.** Open: tier prices, trial length, annual discount.
-6. **Does this live in the LowGear repo** long-term, or split into its own repo once it grows?
+## 9. iOS apps (later)
+Deferred until pilot data shows enough repeat customers. When we do it:
+- Each restaurant's own branded app must be **submitted by the restaurant under its own Apple Developer account** (Apple Guideline 4.2.6 rejects template/app-generator apps otherwise); we build and upload through their App Store Connect API key.
+- A single multi-restaurant LowGear app under our account is the alternative.
+- The app must offer more than the website (push, Apple Pay, reorder, on-device chat via Apple Foundation Models) to pass review.
+- Client stack decided then: Flutter or Expo/React Native both work against the same APIs; Expo can reuse the TypeScript packages.
 
-## 9. Prerequisites on the Mac
-Flutter SDK (stable) · Xcode 26 + iOS 26 simulator · Supabase CLI + Docker · Apple Developer account (ours, for the aggregator/dev builds) · Stripe account (test mode) · melos (`dart pub global activate melos`).
+## 10. Open questions for Rik
+1. **Pilot restaurant** — who, and how big is their menu?
+2. **Domain** for restaurant sites (`{slug}.<domain>`).
+3. **Tier prices**, trial length, annual discount.
+4. **Agent ordering verification** — SMS code (costs per message) or email/confirm link to start?
 
-## 10. Immediate next steps
-1. Answer the open questions above.
-2. Phase 0: scaffold the monorepo + Supabase schema/RLS on this branch.
-3. Build the onboarding wizard against the seeded demo restaurant.
+## 11. Prerequisites
+Node.js LTS + pnpm · Docker + Supabase CLI · Vercel account · Resend account · (later) Stripe account in test mode.
+
+## 12. Immediate next steps
+1. Pick the domain placeholder and pilot restaurant.
+2. Phase 0 scaffold on this branch.
+3. Onboarding wizard against the seeded demo restaurant.
