@@ -204,16 +204,27 @@ Deferred until pilot data shows enough repeat customers. When we do it:
 - The app must offer more than the website (push, Apple Pay, reorder, on-device chat via Apple Foundation Models) to pass review.
 - Client stack decided then: Flutter or Expo/React Native both work against the same APIs; Expo can reuse the TypeScript packages.
 
-## 10. Open questions for Rik
-1. **Pilot restaurant** — who, and how big is their menu?
+## 10. Pilot & positioning
+**Target area:** Westborough and Shrewsbury, MA — Indian, Thai and local independents.
+Candidates: Mitti Chulha (Westborough), Jay Bhavani, Dean's / Dean Park Pizza (to confirm which location).
+
+**Competition to plan around:** many local restaurants already use Toast online ordering, which is also commission-free, plus DoorDash/Uber Eats/Slice for discovery, and some have their own branded ordering app. So "no commission" alone isn't the pitch. Ours is:
+- AI chat ordering on their own site (and catering inquiries, for restaurants that cater).
+- Orderable by AI assistants (agent-callable ordering) — nobody local offers this.
+- A fast, branded website that ranks, set up in minutes.
+
+**Pilot pick:** a restaurant with weak or third-party-only online ordering is the easiest first pilot. A restaurant that already has an app (e.g. Mitti Chulha) gets a "works alongside what you have" pitch: chat assistant + catering + agent ordering, not a replacement.
+
+## 11. Open questions for Rik
+1. **Pilot restaurant** — first pick, and what each candidate uses for ordering today.
 2. **Domain** for restaurant sites (`{slug}.<domain>`).
-3. **Tier prices**, trial length, annual discount.
+3. ~~Tier prices~~ — deferred until after the MVP is built.
 4. **Agent ordering verification** — SMS code (costs per message) or email/confirm link to start?
 
-## 11. Prerequisites
+## 12. Prerequisites
 Node.js LTS + pnpm · Docker + Supabase CLI · Vercel account · Resend account · (later) Stripe account in test mode.
 
-## 12. Immediate next steps
+## 13. Immediate next steps
 1. Pick the domain placeholder and pilot restaurant.
 2. Phase 0 scaffold on this branch.
 3. Onboarding wizard against the seeded demo restaurant.
