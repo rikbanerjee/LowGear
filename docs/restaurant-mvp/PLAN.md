@@ -31,6 +31,19 @@ Staff access is derived from authenticated restaurant membership. Apply row-leve
 | Submission | Place the confirmed order transactionally with an idempotency key so a network retry does not create a duplicate ticket. Give the customer an order number plus an unguessable private status link. Keep contact details out of the public catalog and status response. |
 | Order management | Use `pending → accepted → ready → completed`, with rejection from pending and cancellation from accepted or ready. Staff supply a pickup estimate at acceptance. Enforce allowed transitions server-side and capture each change, actor and timestamp. Both channels use the same order and status APIs. |
 
+## Pricing and billing
+
+Restaurants pay LowGear a subscription and LowGear takes no commission on orders. That is a selling point against marketplace apps that charge per order. Keep the two money flows separate: restaurants pay LowGear through Stripe Billing, and customers later pay restaurants directly through Stripe Connect with no application fee. Pay at pickup stays the pilot default.
+
+| Area | First implementation |
+|---|---|
+| Plans | Store plans with a Stripe price ID, billing interval and a feature map. A possible tier shape: a website, menu and pickup ordering tier; a tier that adds the branded iOS app and order notifications; and a tier that adds the ordering assistant with a monthly message allowance sized to cover hosted-model costs. Prices, trial length and any annual discount are still open. |
+| Subscription state | One subscription per restaurant, holding the Stripe customer and subscription IDs, status (`trialing`, `active`, `past_due`, `canceled`), trial end and current period end. A verified Stripe webhook is the only writer. Read feature access from the plan server-side, not from the client. |
+| Owner flow | Start a trial at sign-up without a card so onboarding is not blocked. Use Stripe Checkout to subscribe and the Stripe Customer Portal for card changes, plan changes and cancellation. |
+| Lapsed payment | After a grace period, pause ordering and show that state on the public page rather than taking the site down. Keep the restaurant's data so reactivation restores everything. |
+
+The pilot restaurant can run without billing. Add billing before onboarding a second paying restaurant.
+
 ## Build sequence
 
 1. **Prove publish on web and iOS.** Set up the two Flutter targets, local Supabase, the Dart workspace and CI for analysis, tests and database policy checks. Build the smallest vertical slice: an owner signs in, creates a restaurant, enters hours and one menu item, then publishes. Open the public HTML page, Flutter web ordering screen and iOS simulator against the same published data. Verify that a draft edit stays private until republished and another tenant cannot read or edit it.
