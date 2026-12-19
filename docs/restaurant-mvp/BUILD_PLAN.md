@@ -1,0 +1,186 @@
+# Restaurant MVP — Dev Build Plan
+
+Companion to [PLAN.md](./PLAN.md) (the what and why). This file is the **how**: milestones, tickets, acceptance checks and the order to build in.
+Branch: `restaurant-mvp` · Last updated: 2026-12-19
+
+MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering.
+
+---
+
+## 0. Ground rules
+
+- **Branches:** feature branches off `restaurant-mvp` (`feat/m1-onboarding`, …), small PRs back into it. `restaurant-mvp` merges to `main` at the end of each milestone once its checks pass.
+- **Environments:** `local` (Supabase in Docker + `next dev`), `preview` (Vercel preview per PR + a Supabase branch or staging project), `prod` (later, before the first live pilot).
+- **Every PR:** typecheck, lint, unit tests, RLS tests (pgTAP), Playwright smoke on the preview URL.
+- **Definition of done for a ticket:** code + tests + seed data updated + a line in the milestone's checklist ticked.
+- **IDs:** `M<milestone>-<n>`. Size: **S** ≤ 1 day, **M** 2–3 days, **L** ~1 week.
+- **Secrets** live in Vercel / Supabase env settings and `.env.local` (git-ignored), never in the repo.
+
+## 1. Order of work (critical path)
+
+```
+M0 Foundations
+ └─ M1 Data model + RLS
+     ├─ M2 Admin: onboarding & menu
+     │   └─ M3 Public storefront ──► ★ Pitch demo (show prospects)
+     │        └─ M4 Ordering + order board ──► ★ Pilot-ready (MVP 1)
+     │             ├─ M5 PWA install + push (MVP 3)
+     │             └─ M6 Shared tools + web chat (MVP 2)
+     │                  └─ M7 Agent ordering: MCP + API (MVP 4)
+     └────────────────────────────────────────► M8 Hardening & launch checklist
+```
+**★ Pitch demo** comes right after M3, so you can show prospects a real branded site for *their* restaurant (seeded from their public menu) before ordering is finished.
+
+---
+
+## M0 — Foundations (S–M)
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M0-1 | Monorepo | pnpm workspaces + Turborepo; `apps/web`, `packages/{db,ordering,ordering-tools,ui}`; shared `tsconfig`, ESLint, Prettier | `pnpm build` and `pnpm lint` pass from root |
+| M0-2 | Next.js app | App Router, TypeScript strict, Tailwind, shadcn/ui init | Hello page renders on local and preview |
+| M0-3 | Supabase local | `supabase init`, `supabase start`, migrations folder, `seed.sql` | `supabase db reset` rebuilds a clean DB |
+| M0-4 | Typed DB client | `supabase gen types` → `packages/db`; server and browser clients; service-role client only in server code | Types regenerate in one script |
+| M0-5 | CI | GitHub Actions: install, typecheck, lint, Vitest, pgTAP (Supabase CLI), Playwright smoke | Green on a PR |
+| M0-6 | Vercel | Project linked to repo; preview deploys per PR; env vars; wildcard domain placeholder | Preview URL per PR |
+| M0-7 | Tenant routing skeleton | Middleware: `{slug}.<domain>` → `/s/[slug]`; local dev via `slug.localhost:3000`; reserved slugs (`www`, `admin`, `api`, `app`) | Two fake slugs render different text |
+
+## M1 — Data model & tenant isolation (M)
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M1-1 | Core schema | `restaurants`, `restaurant_members`, `branding`, `opening_hours`, `special_hours` | Migration applies cleanly |
+| M1-2 | Menu schema | `menu_categories`, `menu_items`, `modifier_groups`, `modifiers` (min/max picks, price deltas), positions | Seed has a full demo menu |
+| M1-3 | Snapshots | `menu_snapshots` (version, jsonb) + `publish_menu(restaurant_id)` SQL function that validates and writes one snapshot in a transaction | Publishing twice gives versions 1 and 2 |
+| M1-4 | Orders schema | `customers`, `orders`, `order_items`, `order_events`, `order_intents`; `status_token` (random, unguessable); `idempotency_key` unique per restaurant | Migration applies |
+| M1-5 | RLS policies | Members read/write own restaurant; public reads only published snapshot + branding + hours; customers/orders never public (status via token function only) | — |
+| M1-6 | RLS tests | pgTAP: tenant A can't read/write tenant B; anon can't read drafts, customers or orders; staff role limits | All policy tests pass in CI |
+| M1-7 | Seed tenants | Two demo restaurants (Indian + café) with photos, modifiers, hours | `db reset` shows both |
+
+## M2 — Admin: onboarding & menu manager (L) · MVP 1
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M2-1 | Staff auth | Supabase Auth: email magic link + Google; `/admin` protected; session in server components | Sign in / out works |
+| M2-2 | Create-restaurant wizard | Steps: name & slug (availability check) → address, phone, timezone → hours (incl. split lunch/dinner) → logo, cover, colors → done | New restaurant + owner membership created together |
+| M2-3 | Menu manager | Categories CRUD + drag reorder; items CRUD (name, description, price, photo, dietary tags, allergens, available toggle) | Edits save and persist |
+| M2-4 | Modifiers | Groups (required/optional, min/max) and options with price deltas, attach to items | "Spice level: pick 1" works end-to-end |
+| M2-5 | Photo upload | Supabase Storage, private drafts bucket → public on publish; client-side resize; image transforms for thumbnails | Upload, crop, replace |
+| M2-6 | Live preview | Side-by-side preview of the storefront using the draft data | Changes show without publishing |
+| M2-7 | Publish | Button → `publish_menu` → revalidate storefront tag; "unpublished changes" badge | Site updates within seconds |
+| M2-8 | Quick controls | Sold-out toggle and "pause online ordering" (instant, no publish) | Toggle reflects on site immediately |
+| M2-9 | Team | Invite a manager/staff by email; roles | Staff can see orders but not billing/settings |
+| M2-10 | Menu import (pitch helper) | Paste menu text or upload a menu photo/PDF → LowGear model extracts categories/items/prices → review screen → save as draft | A real menu goes in in under 10 minutes |
+
+> M2-10 is what makes the pitch fast: you can build a prospect's demo site from their paper or online menu in minutes.
+
+## M3 — Public storefront (M) · MVP 1
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M3-1 | Theme | `RestaurantTheme` from branding → CSS variables; accessible contrast check | Two seeds look clearly different |
+| M3-2 | Home page | Hero, open-now status (timezone-aware), hours, map link, call button, "Order now" | Server-rendered, no client JS needed to read |
+| M3-3 | Menu page | Category tabs/anchors, search, dietary filters, item cards with photos | Works with JS off (browse) |
+| M3-4 | Item detail | Modifiers UI with validation, notes, quantity | Required groups enforced |
+| M3-5 | SEO | JSON-LD `Restaurant` + `Menu`, meta, generated OG image per restaurant, canonical, per-tenant sitemap & robots | Google Rich Results test passes |
+| M3-6 | Caching | Tag-based revalidation on publish; images via Next/Image | Lighthouse mobile ≥ 90 |
+| M3-7 | 404 / closed / paused states | Unknown slug, unpublished restaurant, ordering paused | Each has a friendly page |
+
+**★ Pitch demo checkpoint:** seed a prospect's menu via M2-10, share `{slug}.<domain>`.
+
+## M4 — Ordering & order board (L) · MVP 1
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M4-1 | Cart | `packages/ordering`: cart model, line pricing with modifiers, persisted in local storage per restaurant | Unit tests for pricing edge cases |
+| M4-2 | Pickup time | ASAP or slot within hours, prep-time buffer, closed-day handling, timezone-correct | Tests across DST and split hours |
+| M4-3 | Checkout | Guest name + phone or email; notes; pay at pickup; terms line | Order placed from mobile Safari |
+| M4-4 | Server placement | Route handler: re-price from published snapshot + live availability, reject paused/closed/sold-out, idempotency key, transactional insert, order number | Duplicate submit makes one order |
+| M4-5 | Customer status page | `/s/[slug]/o/[status_token]`; live status via Realtime (polling fallback) | Updates without refresh |
+| M4-6 | Receipts | Resend email to customer; email to restaurant as backup alert | Both arrive |
+| M4-7 | Order board | `/admin/orders`: new/accepted/ready columns, sound + title flash on new order, accept with ETA, reject with reason, ready, complete | Works on a kitchen tablet |
+| M4-8 | State machine | Allowed transitions enforced in SQL function; `order_events` audit with actor | Invalid transition refused |
+| M4-9 | Order history | Search by number/name/date; daily totals | — |
+| M4-10 | E2E tests | Playwright: browse → cart → checkout → staff accepts → customer sees ready | Runs in CI on preview |
+
+**★ Pilot-ready checkpoint (MVP 1):** a restaurant runs real pickup orders for a week.
+
+## M5 — Home-screen install + alerts (M) · MVP 3
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M5-1 | Per-tenant manifest | Dynamic `manifest.webmanifest` route: name, icons generated from logo, theme color, `start_url` = their site | Installs with their icon |
+| M5-2 | Service worker | Cache app shell + last published menu for offline browsing; never cache order APIs | Menu opens offline |
+| M5-3 | Install prompt | Android/desktop: native prompt after first order; iPhone: "Add to Home Screen" how-to sheet (web push only works once installed) | Shown at the right moment, dismissible |
+| M5-4 | Web Push | VAPID keys; `push_subscriptions`; subscribe after order; server sends on accepted/ready | "Ready for pickup" arrives on an installed iPhone |
+| M5-5 | Staff alerts | Push to staff devices on new order (backup to the board sound) | Arrives with the board closed |
+| M5-6 | Unsubscribe & cleanup | Expired endpoints removed; per-customer opt-out | — |
+
+## M6 — Shared tools + web chat assistant (L) · MVP 2
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M6-1 | Tool layer | `packages/ordering-tools`: `search_menu`, `get_item`, `check_hours`, `quote_cart`, `add_to_cart`, `remove_from_cart`, `create_order_intent`, `get_order_status`; Zod schemas; read only from the published snapshot | Unit-tested, no UI |
+| M6-2 | Menu search | Postgres full-text + `pg_trgm` over items, tags, descriptions; synonyms list (e.g. "paneer", "vegetarian", "no onion garlic") | Common questions answered without a model |
+| M6-3 | Router | Rule-based first (FAQ: hours, location, veg options), then LowGear gateway with cheapest model; escalate only on low confidence | Logged engine per message |
+| M6-4 | Context pack | Built at publish: menu summary, allergens, hours, policies, upsell rules; versioned with the snapshot | Chat uses the right version |
+| M6-5 | Chat UI | Vercel AI SDK streaming; floating button on storefront; proposed cart changes shown as cards the customer accepts | Cart only changes on a tap |
+| M6-6 | Safety rules | Allergen/ingredient answers only from data, else "please ask staff"; no prices invented; refuses off-topic | Eval set passes |
+| M6-7 | Eval set | 50+ real-style utterances per seed menu (orders, edits, ambiguity, allergies, Hinglish/misspellings) with expected carts | ≥ 90% correct carts on cheapest tier |
+| M6-8 | Cost logging | `assistant_logs`: engine, model, tokens, cost, latency, outcome; admin view of chat usage | Matches LowGear dashboard |
+| M6-9 | Catering mode | Collects date, headcount, veg/non-veg split, dishes → creates an inquiry for the restaurant (no order) | Restaurant gets a structured inquiry |
+
+> M6-9 is the Mitti Chulha / Mayuri pitch: catering inquiries handled by the assistant.
+
+## M7 — Agent-callable ordering (M) · MVP 4
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M7-1 | MCP endpoint | `/s/[slug]/mcp` (Streamable HTTP) exposing the M6-1 read tools + `quote_cart`, `create_order_intent`, `get_order_status` | Connects from an MCP client and lists tools |
+| M7-2 | OpenAPI | Same tools as REST under `/s/[slug]/api/v1`, generated spec | Spec validates |
+| M7-3 | Discovery | `/.well-known/` agent discovery file + `llms.txt` per restaurant; links from JSON-LD | Agents find the endpoint from the site |
+| M7-4 | Order intents | Intent → confirm link by email (free, default) or SMS code (later); expires; becomes an order only after the customer confirms | Unconfirmed intent never reaches the kitchen |
+| M7-5 | Abuse controls | Rate limits per agent/IP/phone, per-restaurant kill switch, `agent_requests` log | Limits enforced in tests |
+| M7-6 | Bazaar alignment | Map tool schemas to Bazaar Protocol / RetailAgentOS objects; document in `docs/` | Mapping doc reviewed |
+| M7-7 | Agent E2E | Script an external agent (e.g. Claude with MCP) ordering from the pilot menu | Order appears after confirmation |
+
+## M8 — Hardening & launch checklist (M)
+
+| ID | Task |
+|---|---|
+| M8-1 | Production Supabase project, backups, PITR; Vercel prod domain + wildcard SSL |
+| M8-2 | Error tracking (e.g. Sentry) + uptime check on order placement |
+| M8-3 | Privacy policy, terms, cookie-free analytics |
+| M8-4 | Accessibility pass (keyboard, contrast, screen reader on menu and checkout) |
+| M8-5 | Load test order placement at dinner-rush levels |
+| M8-6 | Restaurant onboarding guide + short video |
+| M8-7 | Billing (Stripe) — before restaurant #2 (see PLAN.md §2.6) |
+
+---
+
+## 2. Testing strategy
+
+| Layer | Tool | Covers |
+|---|---|---|
+| Database | pgTAP | RLS isolation, publish function, order state machine |
+| Logic | Vitest | Cart pricing, modifiers, pickup slots/timezones, tool schemas |
+| Assistant | Eval script (CI, nightly) | Cart accuracy, refusals, cost per conversation |
+| End-to-end | Playwright | Onboard → publish → order → board → status; agent intent confirm |
+| Performance | Lighthouse CI | Storefront mobile ≥ 90 |
+
+## 3. Risks to watch
+
+| Risk | Mitigation |
+|---|---|
+| Restaurant misses orders (tablet asleep, no sound) | Board sound + staff push + backup email; "unaccepted after 3 min" alert |
+| Fake / no-show orders with pay-at-pickup | Phone/email required; agent orders need confirmation; easy block list |
+| Wrong allergen answer from chat | Answers only from structured data; otherwise defer to staff; eval set |
+| iPhone users never install the PWA | Email receipt + status link still work; push is a bonus, not required |
+| Menu entry effort kills onboarding | M2-10 menu import from photo/PDF/text |
+| Model costs on web chat | Model-free answers first; cheapest model via LowGear; per-plan allowance |
+
+## 4. First week on the branch
+
+1. M0-1 → M0-7 (scaffold, CI, preview deploys, tenant routing).
+2. M1-1 → M1-3 (schema + publish function) with M1-6 tests started.
+3. Seed the two demo restaurants (M1-7).
