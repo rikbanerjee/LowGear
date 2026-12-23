@@ -1,9 +1,9 @@
 # Restaurant MVP — Dev Build Plan
 
 Companion to [PLAN.md](./PLAN.md) (the what and why). This file is the **how**: milestones, tickets, acceptance checks and the order to build in.
-Branch: `restaurant-mvp` · Last updated: 2026-12-19
+Branch: `restaurant-mvp` · Last updated: 2026-12-22
 
-MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering.
+MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering, **(5)** owner copilot (web chat, then SMS).
 
 ---
 
@@ -27,6 +27,7 @@ M0 Foundations
      │             ├─ M5 PWA install + push (MVP 3)
      │             └─ M6 Shared tools + web chat (MVP 2)
      │                  └─ M7 Agent ordering: MCP + API (MVP 4)
+     │             └─ M9 Owner copilot: web chat, then SMS (MVP 5; build before M8)
      └────────────────────────────────────────► M8 Hardening & launch checklist
 ```
 **★ Pitch demo** comes right after M3, so you can show prospects a real branded site for *their* restaurant (seeded from their public menu) before ordering is finished.
@@ -70,7 +71,8 @@ M0 Foundations
 | M2-7 | Publish | Button → `publish_menu` → revalidate storefront tag; "unpublished changes" badge | Site updates within seconds |
 | M2-8 | Quick controls | Sold-out toggle and "pause online ordering" (instant, no publish) | Toggle reflects on site immediately |
 | M2-9 | Team | Invite a manager/staff by email; roles | Staff can see orders but not billing/settings |
-| M2-10 | Menu import (pitch helper) | Paste menu text or upload a menu photo/PDF → LowGear model extracts categories/items/prices → review screen → save as draft | A real menu goes in in under 10 minutes |
+| M2-10 | Menu import (**core**: build first in M2 after the wizard) | Paste menu text or upload a menu photo/PDF → LowGear model extracts categories/items/prices → suggests descriptions, asks about unclear items → review screen → save as draft | A real menu goes in in under 10 minutes |
+| M2-11 | Google Business Profile step | Onboarding step with instructions and a copyable "Order online" link | Owner can add the link without help |
 
 > M2-10 is what makes the pitch fast: you can build a prospect's demo site from their paper or online menu in minutes.
 
@@ -102,6 +104,9 @@ M0 Foundations
 | M4-8 | State machine | Allowed transitions enforced in SQL function; `order_events` audit with actor | Invalid transition refused |
 | M4-9 | Order history | Search by number/name/date; daily totals | — |
 | M4-10 | E2E tests | Playwright: browse → cart → checkout → staff accepts → customer sees ready | Runs in CI on preview |
+| M4-11 | Contact capture | Email/SMS opt-in at checkout, unticked by default; `customer_consents` (add in M1-4) stores wording and time; owner CSV export | Opt-in recorded; no opt-in means not on the list |
+| M4-12 | Simple upsells | Owner picks suggested add-ons; shown once at checkout | Added item is re-priced server-side |
+| M4-13 | Sales numbers | Orders, revenue, top items, split by source (`web`/`chat`/`agent`) | Matches order history totals |
 
 **★ Pilot-ready checkpoint (MVP 1):** a restaurant runs real pickup orders for a week.
 
@@ -144,6 +149,21 @@ M0 Foundations
 | M7-6 | Bazaar alignment | Map tool schemas to Bazaar Protocol / RetailAgentOS objects; document in `docs/` | Mapping doc reviewed |
 | M7-7 | Agent E2E | Script an external agent (e.g. Claude with MCP) ordering from the pilot menu | Order appears after confirmation |
 
+## M9 — Owner copilot (M–L) · MVP 5
+
+Depends on M2, M4 and M6-1 patterns. Build before M8. Start M9-7 registration during M0: it has a waiting period.
+
+| ID | Task | Details | Done when |
+|---|---|---|---|
+| M9-1 | Copilot engine | `packages/copilot`: channel-agnostic message in/out, LowGear routing, `copilot_*` tables with RLS | Same test script passes through a fake channel |
+| M9-2 | Admin tools | `set_availability`, `update_price`, `add_item`, `update_hours`, `pause_ordering`, `get_sales_summary`; reuse admin logic and role checks | Staff role can't change prices |
+| M9-3 | Preview & confirm | Every write is a proposed action; applied only on an explicit yes; preview link for visual changes; expires | Nothing changes without a confirm |
+| M9-4 | Web chat channel | Chat panel in `/admin` | Sold-out, price change and new special all work |
+| M9-5 | Photo & voice | Specials-board photo → items (reuse M2-10); voice note → transcript | Both end in a confirm step |
+| M9-6 | Proactive messages | New-order alert, end-of-day summary, sold-out demand nudge, weekly AI-orders line; opt-out per type | Sent at the restaurant's local time |
+| M9-7 | SMS channel | Twilio adapter; A2P 10DLC brand + campaign; phone verification; STOP/HELP handling | Pilot owner marks an item sold out by text |
+| M9-8 | Eval set | 40+ owner messages (typos, Hinglish, ambiguous items, bulk edits) with expected actions | No wrong action is applied without a confirm |
+
 ## M8 — Hardening & launch checklist (M)
 
 | ID | Task |
@@ -177,6 +197,8 @@ M0 Foundations
 | Wrong allergen answer from chat | Answers only from structured data; otherwise defer to staff; eval set |
 | iPhone users never install the PWA | Email receipt + status link still work; push is a bonus, not required |
 | Menu entry effort kills onboarding | M2-10 menu import from photo/PDF/text |
+| Copilot makes a wrong change | Preview and explicit confirm on every write; roles by verified identity; audit in `copilot_actions` |
+| 10DLC registration delays SMS | Register during M0; pilot starts on web chat |
 | Model costs on web chat | Model-free answers first; cheapest model via LowGear; per-plan allowance |
 
 ## 4. First week on the branch
@@ -184,3 +206,4 @@ M0 Foundations
 1. M0-1 → M0-7 (scaffold, CI, preview deploys, tenant routing).
 2. M1-1 → M1-3 (schema + publish function) with M1-6 tests started.
 3. Seed the two demo restaurants (M1-7).
+4. Submit A2P 10DLC registration (M9-7).
