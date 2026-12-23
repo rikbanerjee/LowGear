@@ -1,0 +1,34 @@
+{
+  "name": "lowgear",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "e2e": "pnpm --filter @lowgear/web e2e",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types --local --lang typescript --schema public > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
+    "supabase": "^3.8.0",
+    "turbo": "^2.11.17",
+    "typescript": "6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

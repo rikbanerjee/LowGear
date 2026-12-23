@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalEnv": ["ROOT_DOMAIN", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "VERCEL_ENV"],
+  "tasks": {
+    "dev": { "cache": false, "persistent": true },
+    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "!.next/cache/**"] },
+    "typecheck": {},
+    "test": {}
+  }
+}

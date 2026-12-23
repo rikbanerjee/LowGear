@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@source "../../../../packages/ui/src";
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-accent: var(--brand-accent);
+}
+
+:root {
+  --brand: #1f2937;
+  --brand-foreground: #ffffff;
+  --brand-accent: #f59e0b;
+}

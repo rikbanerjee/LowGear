@@ -16,6 +16,15 @@ MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering
 - **IDs:** `M<milestone>-<n>`. Size: **S** ≤ 1 day, **M** 2–3 days, **L** ~1 week.
 - **Secrets** live in Vercel / Supabase env settings and `.env.local` (git-ignored), never in the repo.
 
+## Progress
+
+**2026-12-22**
+- Done: M0-1, M0-2, M0-3, M0-5, M0-7, M1-1.
+- Partly done: M0-4 (public client and hand-written types; run `pnpm db:types` once Docker is available), M1-5 / M1-6 (rules and tests for the M1-1 tables), M1-7 (two tenants with hours; menus come with M1-2).
+- Needs Rik: M0-6 (connect the repo to a Vercel account), M9-7 (A2P 10DLC registration).
+- `packages/ordering-tools` and `packages/copilot` get created with M6 and M9 rather than sitting empty.
+- For now, work is committed straight to `restaurant-mvp`.
+
 ## 1. Order of work (critical path)
 
 ```
@@ -44,7 +53,7 @@ M0 Foundations
 | M0-4 | Typed DB client | `supabase gen types` → `packages/db`; server and browser clients; service-role client only in server code | Types regenerate in one script |
 | M0-5 | CI | GitHub Actions: install, typecheck, lint, Vitest, pgTAP (Supabase CLI), Playwright smoke | Green on a PR |
 | M0-6 | Vercel | Project linked to repo; preview deploys per PR; env vars; wildcard domain placeholder | Preview URL per PR |
-| M0-7 | Tenant routing skeleton | Middleware: `{slug}.<domain>` → `/s/[slug]`; local dev via `slug.localhost:3000`; reserved slugs (`www`, `admin`, `api`, `app`) | Two fake slugs render different text |
+| M0-7 | Tenant routing skeleton | Proxy (Next.js 16's name for middleware): `{slug}.<domain>` → `/s/[slug]`; local dev via `slug.localhost:3000`; reserved slugs (`www`, `admin`, `api`, `app`) | Two fake slugs render different text |
 
 ## M1 — Data model & tenant isolation (M)
 
