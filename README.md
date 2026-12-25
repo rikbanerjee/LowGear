@@ -22,9 +22,11 @@ pnpm db:start && pnpm db:reset
 cp apps/web/.env.example apps/web/.env.local   # then fill in the URL and publishable key
 ```
 
+Then sign in at http://localhost:3000/admin. Sign-in emails aren't really sent; read them at http://localhost:54324.
+
 ## Check it
 
-`pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm e2e` · `pnpm db:test`
+`pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm e2e` (add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to include sign-up) · `pnpm db:test`
 
 After a migration, run `pnpm db:types`. CI fails if the types are out of date.
 

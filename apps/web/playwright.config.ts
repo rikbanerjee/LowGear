@@ -11,6 +11,10 @@ export default defineConfig({
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     timeout: 180_000,
-    env: { ROOT_DOMAIN: "localhost", SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "" },
+    env: {
+      ROOT_DOMAIN: "localhost",
+      SUPABASE_URL: process.env.SUPABASE_URL ?? "",
+      SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY ?? "",
+    },
   },
 });

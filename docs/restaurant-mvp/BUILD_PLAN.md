@@ -20,14 +20,15 @@ MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering
 
 **2026-12-25**
 - Done: M0-1 to M0-5, M0-7, M1-1 to M1-6.
+- Done apart from the notes: M2-1 (email link sign-in works; Google is built but off and untested until keys exist), M2-2 (logo and cover come with uploads in M2-5).
 - Partly done: M1-7 (two tenants with full menus, modifiers and hours; photos wait for upload in M2-5).
-- Next: M2-1 staff sign-in, M2-2 create-restaurant wizard, then M2-10 menu import.
+- Next: M2-3 menu manager and M2-4 modifiers, then M2-10 menu import.
 - Decisions made in M1:
   - Customers belong to one restaurant, so no restaurant can see where else someone orders.
   - Sold-out is live and separate from publishing; staff can flip it but can't change prices.
   - Allergens can be "not stated", which is different from "none". Never show it as allergen free.
   - Orders have a `tax_cents` field. How each restaurant's tax rate is set is still to be decided before M4-4.
-- Needs Rik: M0-6 (connect the repo to a Vercel account), M9-7 (A2P 10DLC registration).
+- Needs Rik: a hosted Supabase project (with the two email templates in `supabase/templates`, the site address in the redirect allow list, and an email provider), M0-6 (connect the repo to a Vercel account), Google sign-in keys (optional), M9-7 (A2P 10DLC registration).
 - `packages/ordering-tools` and `packages/copilot` get created with M6 and M9 rather than sitting empty.
 - For now, work is committed straight to `restaurant-mvp`.
 

@@ -784,9 +784,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      create_restaurant: {
+        Args: { name: string; slug: string; timezone: string };
+        Returns: string;
+      };
       get_order_by_token: { Args: { token: string }; Returns: Json };
       publish_menu: { Args: { target: string }; Returns: number };
+      replace_opening_hours: { Args: { hours: Json; target: string }; Returns: undefined };
       set_item_available: { Args: { available: boolean; target_item: string }; Returns: undefined };
+      slug_taken: { Args: { candidate: string }; Returns: boolean };
       sold_out_ids: { Args: { target: string }; Returns: string[] };
     };
     Enums: {

@@ -30,7 +30,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm supabase db start
+      - run: pnpm supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor
       - run: pnpm db:test
       - name: Database types are up to date
         run: pnpm db:types && git diff --exit-code packages/db/src/database.types.ts
+      - run: pnpm --filter @lowgear/web exec playwright install --with-deps chromium
+      - name: Browser tests against the real database
+        run: |
+          pnpm -s supabase status -o env > /tmp/supabase.env
+          set -a && . /tmp/supabase.env && set +a
+          SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" pnpm e2e
