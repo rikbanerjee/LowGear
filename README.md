@@ -26,12 +26,12 @@ cp apps/web/.env.example apps/web/.env.local   # then fill in the URL and publis
 
 `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm e2e` · `pnpm db:test`
 
-After a migration, run `pnpm db:types`.
+After a migration, run `pnpm db:types`. CI fails if the types are out of date.
 
 ## Layout
 
 - `apps/web`: Next.js app (restaurant sites, admin, APIs)
 - `packages/db`: database client, types and queries
-- `packages/ordering`: money and order status rules
+- `packages/ordering`: published menu format, money and order status rules
 - `packages/ui`: restaurant theming
 - `supabase`: migrations, seed data and access tests

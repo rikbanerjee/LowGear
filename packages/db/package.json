@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@lowgear/ordering": "workspace:*",
     "@supabase/supabase-js": "^2.121.0"
   }
 }

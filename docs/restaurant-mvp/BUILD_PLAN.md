@@ -1,7 +1,7 @@
 # Restaurant MVP — Dev Build Plan
 
 Companion to [PLAN.md](./PLAN.md) (the what and why). This file is the **how**: milestones, tickets, acceptance checks and the order to build in.
-Branch: `restaurant-mvp` · Last updated: 2026-12-22
+Branch: `restaurant-mvp` · Last updated: 2026-12-25
 
 MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering, **(5)** owner copilot (web chat, then SMS).
 
@@ -18,9 +18,15 @@ MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering
 
 ## Progress
 
-**2026-12-22**
-- Done: M0-1, M0-2, M0-3, M0-5, M0-7, M1-1.
-- Partly done: M0-4 (public client and hand-written types; run `pnpm db:types` once Docker is available), M1-5 / M1-6 (rules and tests for the M1-1 tables), M1-7 (two tenants with hours; menus come with M1-2).
+**2026-12-25**
+- Done: M0-1 to M0-5, M0-7, M1-1 to M1-6.
+- Partly done: M1-7 (two tenants with full menus, modifiers and hours; photos wait for upload in M2-5).
+- Next: M2-1 staff sign-in, M2-2 create-restaurant wizard, then M2-10 menu import.
+- Decisions made in M1:
+  - Customers belong to one restaurant, so no restaurant can see where else someone orders.
+  - Sold-out is live and separate from publishing; staff can flip it but can't change prices.
+  - Allergens can be "not stated", which is different from "none". Never show it as allergen free.
+  - Orders have a `tax_cents` field. How each restaurant's tax rate is set is still to be decided before M4-4.
 - Needs Rik: M0-6 (connect the repo to a Vercel account), M9-7 (A2P 10DLC registration).
 - `packages/ordering-tools` and `packages/copilot` get created with M6 and M9 rather than sitting empty.
 - For now, work is committed straight to `restaurant-mvp`.
@@ -106,7 +112,7 @@ M0 Foundations
 | M4-1 | Cart | `packages/ordering`: cart model, line pricing with modifiers, persisted in local storage per restaurant | Unit tests for pricing edge cases |
 | M4-2 | Pickup time | ASAP or slot within hours, prep-time buffer, closed-day handling, timezone-correct | Tests across DST and split hours |
 | M4-3 | Checkout | Guest name + phone or email; notes; pay at pickup; terms line | Order placed from mobile Safari |
-| M4-4 | Server placement | Route handler: re-price from published snapshot + live availability, reject paused/closed/sold-out, idempotency key, transactional insert, order number | Duplicate submit makes one order |
+| M4-4 | Server placement | Route handler: re-price from published snapshot + live availability, add meals tax, reject paused/closed/sold-out, idempotency key, transactional insert, order number | Duplicate submit makes one order |
 | M4-5 | Customer status page | `/s/[slug]/o/[status_token]`; live status via Realtime (polling fallback) | Updates without refresh |
 | M4-6 | Receipts | Resend email to customer; email to restaurant as backup alert | Both arrive |
 | M4-7 | Order board | `/admin/orders`: new/accepted/ready columns, sound + title flash on new order, accept with ETA, reject with reason, ready, complete | Works on a kitchen tablet |

@@ -1,6 +1,6 @@
 # Restaurant MVP — Plan (web-first)
 
-Branch: `restaurant-mvp` · Status: planning · Last updated: 2026-12-22
+Branch: `restaurant-mvp` · Status: planning · Last updated: 2026-12-25
 
 This is the single plan for the MVP: what we're building and why. It includes the 2026-12-19 additions (Owner.com positioning, menu upload, owner copilot). Dev tickets are in [BUILD_PLAN.md](./BUILD_PLAN.md).
 
@@ -165,10 +165,10 @@ lowgear/
 | `branding` | restaurant_id, logo_url, cover_url, primary_color, accent_color, font |
 | `opening_hours` / `special_hours` | restaurant_id, weekday or date, opens_at, closes_at |
 | `menu_categories` | id, restaurant_id, name, position, is_active |
-| `menu_items` | id, category_id, name, description, price_cents, photo_url, dietary_tags[], allergens[], is_available, position |
-| `modifier_groups` / `modifiers` | e.g. "Spice level" (required, pick 1) → Mild/Medium/Hot (+price) |
+| `menu_items` | id, restaurant_id, category_id, name, description, price_cents, photo_url, dietary_tags[], allergens[], is_available, position |
+| `modifier_groups` / `modifiers` / `menu_item_modifier_groups` | e.g. "Spice level" (required, pick 1) → Mild/Medium/Hot (+price) |
 | `menu_snapshots` | restaurant_id, version, published_at, data (jsonb) — what the site, chat and agents read |
-| `customers` | id, name, phone, email (no public read) |
+| `customers` | id, restaurant_id, name, phone, email (no public read) |
 | `customer_consents` | customer_id, restaurant_id, channel (`email`/`sms`), wording, granted_at, revoked_at |
 | `orders` | id, restaurant_id, customer_id, number, status, pickup_time, totals (cents), currency, payment_status, source (`web`/`chat`/`agent`), idempotency_key, status_token |
 | `order_items` | order_id, menu_item_id, name_snapshot, unit_price_cents, qty, modifiers_snapshot (jsonb), notes |

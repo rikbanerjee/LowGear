@@ -1,0 +1,463 @@
+{
+  "currency": "USD",
+  "categories": [
+    {
+      "id": "95255d23-c0ce-44da-af15-f93e7a8fed38",
+      "name": "Starters",
+      "items": [
+        {
+          "id": "4e8aca76-f50e-48e1-9695-6d324072ade2",
+          "name": "Vegetable Samosa",
+          "allergens": ["wheat"],
+          "photo_url": null,
+          "description": "Two crisp pastries with spiced potato and peas.",
+          "price_cents": 599,
+          "dietary_tags": ["vegetarian", "vegan"],
+          "modifier_groups": []
+        },
+        {
+          "id": "ae326128-05a0-4a3a-b670-8828a5cd1ed4",
+          "name": "Onion Pakora",
+          "allergens": [],
+          "photo_url": null,
+          "description": "Chickpea-battered onion fritters with mint chutney.",
+          "price_cents": 699,
+          "dietary_tags": ["vegetarian", "vegan"],
+          "modifier_groups": []
+        },
+        {
+          "id": "a608baf5-656b-4610-abde-53efa72a49d0",
+          "name": "Chicken 65",
+          "allergens": ["egg"],
+          "photo_url": null,
+          "description": "Fried chicken tossed with curry leaves and chili.",
+          "price_cents": 1099,
+          "dietary_tags": ["halal"],
+          "modifier_groups": []
+        }
+      ],
+      "description": ""
+    },
+    {
+      "id": "092e358c-b011-472b-874a-fead998fa92e",
+      "name": "Curries",
+      "items": [
+        {
+          "id": "a4375eee-632e-4b10-bf4e-abe066094f29",
+          "name": "Butter Chicken",
+          "allergens": ["milk", "tree_nuts"],
+          "photo_url": null,
+          "description": "Tandoor chicken in a creamy tomato sauce.",
+          "price_cents": 1699,
+          "dietary_tags": ["halal", "gluten_free"],
+          "modifier_groups": [
+            {
+              "id": "a341386b-7ce8-4aca-ba6b-1257f72fceec",
+              "name": "Spice level",
+              "options": [
+                {
+                  "id": "29e39876-fc39-49ff-ab1e-73887b5f5bdd",
+                  "name": "Mild",
+                  "price_cents": 0
+                },
+                {
+                  "id": "c3519b4d-b515-41dd-95f4-981052d8a22a",
+                  "name": "Medium",
+                  "price_cents": 0
+                },
+                {
+                  "id": "a09628b3-9c90-44c5-a07e-48d2d9fbec2f",
+                  "name": "Hot",
+                  "price_cents": 0
+                }
+              ],
+              "max_select": 1,
+              "min_select": 1
+            },
+            {
+              "id": "80a210f1-18c3-48e4-8b7d-bf83f9cd2c67",
+              "name": "Extras",
+              "options": [
+                {
+                  "id": "b28e8e5a-c10c-4ab1-84a7-da0d90e851e5",
+                  "name": "Basmati rice",
+                  "price_cents": 300
+                },
+                {
+                  "id": "f5a9184f-0433-4ccb-9f74-3bc6464a3367",
+                  "name": "Raita",
+                  "price_cents": 250
+                },
+                {
+                  "id": "6e1bac5e-65a4-4fbe-8ebd-d4a5f743d9ad",
+                  "name": "Mango chutney",
+                  "price_cents": 150
+                }
+              ],
+              "max_select": 3,
+              "min_select": 0
+            }
+          ]
+        },
+        {
+          "id": "5178fa58-515e-466c-92c5-998a08fa96f6",
+          "name": "Goat Curry",
+          "allergens": null,
+          "photo_url": null,
+          "description": "Bone-in goat, slow-cooked with whole spices.",
+          "price_cents": 1899,
+          "dietary_tags": ["halal", "gluten_free", "dairy_free"],
+          "modifier_groups": [
+            {
+              "id": "a341386b-7ce8-4aca-ba6b-1257f72fceec",
+              "name": "Spice level",
+              "options": [
+                {
+                  "id": "29e39876-fc39-49ff-ab1e-73887b5f5bdd",
+                  "name": "Mild",
+                  "price_cents": 0
+                },
+                {
+                  "id": "c3519b4d-b515-41dd-95f4-981052d8a22a",
+                  "name": "Medium",
+                  "price_cents": 0
+                },
+                {
+                  "id": "a09628b3-9c90-44c5-a07e-48d2d9fbec2f",
+                  "name": "Hot",
+                  "price_cents": 0
+                }
+              ],
+              "max_select": 1,
+              "min_select": 1
+            },
+            {
+              "id": "80a210f1-18c3-48e4-8b7d-bf83f9cd2c67",
+              "name": "Extras",
+              "options": [
+                {
+                  "id": "b28e8e5a-c10c-4ab1-84a7-da0d90e851e5",
+                  "name": "Basmati rice",
+                  "price_cents": 300
+                },
+                {
+                  "id": "f5a9184f-0433-4ccb-9f74-3bc6464a3367",
+                  "name": "Raita",
+                  "price_cents": 250
+                },
+                {
+                  "id": "6e1bac5e-65a4-4fbe-8ebd-d4a5f743d9ad",
+                  "name": "Mango chutney",
+                  "price_cents": 150
+                }
+              ],
+              "max_select": 3,
+              "min_select": 0
+            }
+          ]
+        },
+        {
+          "id": "f570c832-9f7d-4615-a4f2-ac21e01e7a19",
+          "name": "Palak Paneer",
+          "allergens": ["milk"],
+          "photo_url": null,
+          "description": "Paneer in a smooth spinach sauce.",
+          "price_cents": 1499,
+          "dietary_tags": ["vegetarian", "gluten_free"],
+          "modifier_groups": [
+            {
+              "id": "a341386b-7ce8-4aca-ba6b-1257f72fceec",
+              "name": "Spice level",
+              "options": [
+                {
+                  "id": "29e39876-fc39-49ff-ab1e-73887b5f5bdd",
+                  "name": "Mild",
+                  "price_cents": 0
+                },
+                {
+                  "id": "c3519b4d-b515-41dd-95f4-981052d8a22a",
+                  "name": "Medium",
+                  "price_cents": 0
+                },
+                {
+                  "id": "a09628b3-9c90-44c5-a07e-48d2d9fbec2f",
+                  "name": "Hot",
+                  "price_cents": 0
+                }
+              ],
+              "max_select": 1,
+              "min_select": 1
+            },
+            {
+              "id": "80a210f1-18c3-48e4-8b7d-bf83f9cd2c67",
+              "name": "Extras",
+              "options": [
+                {
+                  "id": "b28e8e5a-c10c-4ab1-84a7-da0d90e851e5",
+                  "name": "Basmati rice",
+                  "price_cents": 300
+                },
+                {
+                  "id": "f5a9184f-0433-4ccb-9f74-3bc6464a3367",
+                  "name": "Raita",
+                  "price_cents": 250
+                },
+                {
+                  "id": "6e1bac5e-65a4-4fbe-8ebd-d4a5f743d9ad",
+                  "name": "Mango chutney",
+                  "price_cents": 150
+                }
+              ],
+              "max_select": 3,
+              "min_select": 0
+            }
+          ]
+        },
+        {
+          "id": "897ac999-87ea-40dc-b8dd-e3332e76e73c",
+          "name": "Chana Masala",
+          "allergens": [],
+          "photo_url": null,
+          "description": "Chickpeas in an onion and tomato gravy.",
+          "price_cents": 1299,
+          "dietary_tags": ["vegetarian", "vegan", "gluten_free"],
+          "modifier_groups": [
+            {
+              "id": "a341386b-7ce8-4aca-ba6b-1257f72fceec",
+              "name": "Spice level",
+              "options": [
+                {
+                  "id": "29e39876-fc39-49ff-ab1e-73887b5f5bdd",
+                  "name": "Mild",
+                  "price_cents": 0
+                },
+                {
+                  "id": "c3519b4d-b515-41dd-95f4-981052d8a22a",
+                  "name": "Medium",
+                  "price_cents": 0
+                },
+                {
+                  "id": "a09628b3-9c90-44c5-a07e-48d2d9fbec2f",
+                  "name": "Hot",
+                  "price_cents": 0
+                }
+              ],
+              "max_select": 1,
+              "min_select": 1
+            },
+            {
+              "id": "80a210f1-18c3-48e4-8b7d-bf83f9cd2c67",
+              "name": "Extras",
+              "options": [
+                {
+                  "id": "b28e8e5a-c10c-4ab1-84a7-da0d90e851e5",
+                  "name": "Basmati rice",
+                  "price_cents": 300
+                },
+                {
+                  "id": "f5a9184f-0433-4ccb-9f74-3bc6464a3367",
+                  "name": "Raita",
+                  "price_cents": 250
+                },
+                {
+                  "id": "6e1bac5e-65a4-4fbe-8ebd-d4a5f743d9ad",
+                  "name": "Mango chutney",
+                  "price_cents": 150
+                }
+              ],
+              "max_select": 3,
+              "min_select": 0
+            }
+          ]
+        },
+        {
+          "id": "17f92196-efea-4ade-8210-94130ad8f1d2",
+          "name": "Jain Dal Tadka",
+          "allergens": ["milk"],
+          "photo_url": null,
+          "description": "Yellow lentils with cumin, no onion or garlic.",
+          "price_cents": 1199,
+          "dietary_tags": ["vegetarian", "jain", "gluten_free"],
+          "modifier_groups": [
+            {
+              "id": "a341386b-7ce8-4aca-ba6b-1257f72fceec",
+              "name": "Spice level",
+              "options": [
+                {
+                  "id": "29e39876-fc39-49ff-ab1e-73887b5f5bdd",
+                  "name": "Mild",
+                  "price_cents": 0
+                },
+                {
+                  "id": "c3519b4d-b515-41dd-95f4-981052d8a22a",
+                  "name": "Medium",
+                  "price_cents": 0
+                },
+                {
+                  "id": "a09628b3-9c90-44c5-a07e-48d2d9fbec2f",
+                  "name": "Hot",
+                  "price_cents": 0
+                }
+              ],
+              "max_select": 1,
+              "min_select": 1
+            },
+            {
+              "id": "80a210f1-18c3-48e4-8b7d-bf83f9cd2c67",
+              "name": "Extras",
+              "options": [
+                {
+                  "id": "b28e8e5a-c10c-4ab1-84a7-da0d90e851e5",
+                  "name": "Basmati rice",
+                  "price_cents": 300
+                },
+                {
+                  "id": "f5a9184f-0433-4ccb-9f74-3bc6464a3367",
+                  "name": "Raita",
+                  "price_cents": 250
+                },
+                {
+                  "id": "6e1bac5e-65a4-4fbe-8ebd-d4a5f743d9ad",
+                  "name": "Mango chutney",
+                  "price_cents": 150
+                }
+              ],
+              "max_select": 3,
+              "min_select": 0
+            }
+          ]
+        }
+      ],
+      "description": ""
+    },
+    {
+      "id": "7c322d01-9134-4ba2-bedf-d3717f148604",
+      "name": "Biryani",
+      "items": [
+        {
+          "id": "be8d76fb-27b3-4b3b-894f-6ae7e2d69d66",
+          "name": "Chicken Biryani",
+          "allergens": ["milk"],
+          "photo_url": null,
+          "description": "Layered basmati rice and chicken, with raita.",
+          "price_cents": 1599,
+          "dietary_tags": ["halal"],
+          "modifier_groups": [
+            {
+              "id": "a341386b-7ce8-4aca-ba6b-1257f72fceec",
+              "name": "Spice level",
+              "options": [
+                {
+                  "id": "29e39876-fc39-49ff-ab1e-73887b5f5bdd",
+                  "name": "Mild",
+                  "price_cents": 0
+                },
+                {
+                  "id": "c3519b4d-b515-41dd-95f4-981052d8a22a",
+                  "name": "Medium",
+                  "price_cents": 0
+                },
+                {
+                  "id": "a09628b3-9c90-44c5-a07e-48d2d9fbec2f",
+                  "name": "Hot",
+                  "price_cents": 0
+                }
+              ],
+              "max_select": 1,
+              "min_select": 1
+            }
+          ]
+        },
+        {
+          "id": "8ce286e4-521c-4dd2-b391-c07c03c93695",
+          "name": "Vegetable Biryani",
+          "allergens": ["milk"],
+          "photo_url": null,
+          "description": "Basmati rice with seasonal vegetables, with raita.",
+          "price_cents": 1399,
+          "dietary_tags": ["vegetarian"],
+          "modifier_groups": [
+            {
+              "id": "a341386b-7ce8-4aca-ba6b-1257f72fceec",
+              "name": "Spice level",
+              "options": [
+                {
+                  "id": "29e39876-fc39-49ff-ab1e-73887b5f5bdd",
+                  "name": "Mild",
+                  "price_cents": 0
+                },
+                {
+                  "id": "c3519b4d-b515-41dd-95f4-981052d8a22a",
+                  "name": "Medium",
+                  "price_cents": 0
+                },
+                {
+                  "id": "a09628b3-9c90-44c5-a07e-48d2d9fbec2f",
+                  "name": "Hot",
+                  "price_cents": 0
+                }
+              ],
+              "max_select": 1,
+              "min_select": 1
+            }
+          ]
+        }
+      ],
+      "description": ""
+    },
+    {
+      "id": "686cd38e-83d8-469c-a2e4-8718c5d649bf",
+      "name": "Breads",
+      "items": [
+        {
+          "id": "f99dbe8f-554e-4880-a564-a8975458dccd",
+          "name": "Garlic Naan",
+          "allergens": ["milk", "wheat"],
+          "photo_url": null,
+          "description": "Tandoor flatbread with garlic and butter.",
+          "price_cents": 399,
+          "dietary_tags": ["vegetarian"],
+          "modifier_groups": []
+        },
+        {
+          "id": "7400f903-f271-4ce6-ba38-1a02c25beb99",
+          "name": "Tandoori Roti",
+          "allergens": ["wheat"],
+          "photo_url": null,
+          "description": "Whole wheat flatbread.",
+          "price_cents": 299,
+          "dietary_tags": ["vegetarian", "vegan"],
+          "modifier_groups": []
+        }
+      ],
+      "description": ""
+    },
+    {
+      "id": "997fdeb4-81be-4ac1-9024-1ec2c669ca74",
+      "name": "Drinks",
+      "items": [
+        {
+          "id": "98589583-a07d-4d6b-bb7a-3dd8e3460be2",
+          "name": "Mango Lassi",
+          "allergens": ["milk"],
+          "photo_url": null,
+          "description": "Yogurt blended with mango.",
+          "price_cents": 499,
+          "dietary_tags": ["vegetarian", "gluten_free"],
+          "modifier_groups": []
+        },
+        {
+          "id": "39911f48-c83d-4040-940b-955aa6626fd4",
+          "name": "Masala Chai",
+          "allergens": ["milk"],
+          "photo_url": null,
+          "description": "Black tea with milk and spices.",
+          "price_cents": 299,
+          "dietary_tags": ["vegetarian", "gluten_free"],
+          "modifier_groups": []
+        }
+      ],
+      "description": ""
+    }
+  ]
+}

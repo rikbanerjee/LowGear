@@ -32,3 +32,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm supabase db start
       - run: pnpm db:test
+      - name: Database types are up to date
+        run: pnpm db:types && git diff --exit-code packages/db/src/database.types.ts
