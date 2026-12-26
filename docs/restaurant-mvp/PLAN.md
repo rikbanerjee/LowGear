@@ -1,15 +1,15 @@
 # Restaurant MVP — Plan (web-first)
 
-Branch: `restaurant-mvp` · Status: planning · Last updated: 2026-12-25
+Branch: `restaurant-mvp` · Status: building (M0–M1 done, M2 started) · Last updated: 2026-12-26
 
-This is the single plan for the MVP: what we're building and why. It includes the 2026-12-19 additions (Owner.com positioning, menu upload, owner copilot). Dev tickets are in [BUILD_PLAN.md](./BUILD_PLAN.md).
+This is the single plan for the MVP: what we're building and why. It includes the 2026-12-19 additions (menu upload, owner copilot) and the 2026-12-26 decisions (card payment in the MVP, order safety net, portion counts, new pitch). Dev tickets are in [BUILD_PLAN.md](./BUILD_PLAN.md).
 
 ## 1. What we're building
 
 A platform where a restaurant onboards itself, adds its menu, and gets a fast, personalized website that takes orders and can be ordered from by people **and by AI agents**. The core goal: dead-simple menu upload, plus a copilot for owners who aren't technical.
 
 **MVP (decided 2026-12-19):**
-1. **Personalized restaurant website with ordering** — onboarding with **menu upload from a photo**, admin portal, branded public site, pickup ordering, staff order board. Includes customer contact capture, simple upsells and basic sales numbers.
+1. **Personalized restaurant website with ordering** — onboarding with **menu upload from a photo**, admin portal, branded public site, pickup ordering **with card payment online**, staff order board with a safety net for missed orders (section 2.8). Includes portion counts, customer contact capture, simple upsells and basic sales numbers.
 2. **Web chat ordering assistant** — helps customers build an order, routed through the LowGear gateway to the cheapest model that works.
 3. **Home-screen install + order alerts** — the site installs like an app (PWA) and sends web push for order status.
 4. **Agent-callable ordering** — each restaurant's menu and ordering exposed to AI assistants (MCP + API + structured data).
@@ -17,12 +17,12 @@ A platform where a restaurant onboards itself, adds its menu, and gets a fast, p
 
 **Why web-first:** most customers order from a given restaurant occasionally and won't install an app for it. They arrive from Google Maps, Instagram, a shared link or a QR code at the counter, so the website is the main channel and must be fast and indexable. Native iOS apps come later (section 9).
 
-**Business model:** subscription; no commission on orders (section 2.6).
+**Business model:** one flat subscription; no order fees for the restaurant or its guests (section 2.6). The pitch is in section 10.
 
 ### The first five minutes (onboarding goal)
 1. The owner snaps a photo of the paper menu. AI extracts items, prices and categories, suggests descriptions, and asks about anything unclear ("Is the Combo $12.99 or $13.99?").
 2. The site is live with pickup ordering at their own link.
-3. **The wow moment:** on the owner's own phone, ask an AI assistant to order from their restaurant. They tap the confirm link and the order lands on their order board. This live demo is the sales pitch.
+3. **The wow moment:** on the owner's own phone, ask an AI assistant to order from their restaurant. They tap the confirm link, pay, and the order lands on their order board. It's a good live demo, but not the headline: Owner.com sites can do this too (section 10).
 
 ---
 
@@ -61,14 +61,16 @@ A platform where a restaurant onboards itself, adds its menu, and gets a fast, p
 - "Order online" link: an onboarding step helps the owner add it to their Google Business Profile.
 
 ### 2.4 Ordering rules (MVP)
-- Pickup only, ASAP or a time slot within opening hours; guest checkout with phone or email; **pay at pickup**.
+- Pickup only, ASAP or a time slot within opening hours; guest checkout with phone or email.
+- **Card payment online is the default** (Apple Pay and Google Pay included). Pay at pickup is an option the owner can switch on.
 - The server re-prices the cart from the published menu and live availability before confirming; amounts are integer cents; names and prices are snapshotted into the order.
-- **Idempotency key** on order placement so retries never create duplicate tickets.
+- **Idempotency key** on order placement so retries never create duplicate tickets or double charges.
+- **Portion counts (optional, per item):** "12 biryanis online tonight" counts down with each order and stops at zero. Portions are taken when the customer checks out, and returned if the payment fails, or the order is rejected or cancelled. This counts online orders only: it can't see walk-in sales, so the owner sets aside an online amount. No ingredient inventory.
 - **Contact capture:** email/SMS marketing opt-in at checkout, with consent recorded (channel, wording, time). No campaigns in the MVP, but the list exists from day one.
 - **Simple upsells** at checkout ("Add a drink?").
 - **Basic sales numbers:** orders, revenue, top items, and orders from AI assistants.
 - Customer gets an order number and an unguessable private status link.
-- Status flow: `pending → accepted → preparing → ready → completed` (or `rejected` / `cancelled`); transitions enforced server-side with an audit trail.
+- Status flow: `awaiting payment →` (card orders only, hidden from the kitchen) `pending → accepted → preparing → ready → completed` (or `rejected` / `cancelled`); transitions enforced server-side with an audit trail.
 
 ### 2.5 One shared tool layer for chat and agents
 The web chat assistant and external AI agents use **the same set of tools** in `packages/ordering-tools`, so the logic is written and tested once:
@@ -82,7 +84,7 @@ The web chat assistant and external AI agents use **the same set of tools** in `
 
 **Agent-callable ordering (MVP 4):**
 - Per-restaurant remote MCP endpoint (e.g. `https://<domain>/s/{slug}/mcp`) plus an OpenAPI spec and an `agents.json`/`llms.txt`-style discovery file.
-- Read tools are open (menu, hours, quotes). **Placing an order requires human verification:** `create_order_intent` returns a confirm link, sent by email by default (free; SMS code later); the order reaches the kitchen only once confirmed. Prevents fake/no-show orders on pay-at-pickup.
+- Read tools are open (menu, hours, quotes). **Placing an order requires human verification:** `create_order_intent` returns a confirm link, sent by email by default (free; SMS code later); the customer confirms and pays there, and only then does the order reach the kitchen. Prevents fake and no-show orders.
 - Rate limits per agent and per phone number; restaurant can turn agent ordering off.
 - Align the schema with the **Bazaar Protocol / RetailAgentOS** so restaurants are orderable agent-to-agent.
 
@@ -90,12 +92,17 @@ The web chat assistant and external AI agents use **the same set of tools** in `
 **Subscription, no commission on orders** — a selling point against marketplace apps that take a cut of every order.
 
 1. **Restaurant → LowGear:** Stripe Billing (Checkout + Customer Portal). A verified webhook is the only writer of `subscriptions`; features are gated by plan, checked server-side.
-2. **Customer → Restaurant:** pay at pickup for MVP; Stripe Connect (Express) later, with money going straight to the restaurant and no application fee.
+2. **Customer → Restaurant:** card payment through Stripe Connect, in the MVP.
+   - **Direct charges on the restaurant's own Stripe account**, with Stripe setting and collecting its fee from the restaurant and carrying the losses. We take no application fee. (This replaces the earlier "Express" note: with that setup we would owe Stripe's fees ourselves.)
+   - The restaurant pays Stripe's standard rate, 2.9% + 30¢ per US card payment (checked 2026-12-26). **Always say this in the pitch:** "no order fees" means none from us.
+   - **Hold first, charge on accept.** The card is only authorized at checkout and charged when staff accept. A rejected or missed order releases the hold, so there's no refund to wait for.
+   - Card details go straight to Stripe and never touch our servers. A verified webhook, not the browser, decides that an order is paid.
+   - Refunds, full or partial, from the order screen (owner and manager only).
 
 Suggested tiers (prices and the AI split are decided after the MVP; the positioning in section 10 leans towards including AI features rather than upselling them):
 | Tier | Includes |
 |---|---|
-| **Starter** | Branded website, menu manager, pickup ordering, order board, home-screen install + alerts, agent-callable ordering |
+| **Starter** | Branded website, menu manager, pickup ordering with card payment, order board and safety net, home-screen install + alerts, agent-callable ordering |
 | **Pro + AI** | Starter + web chat ordering assistant with a monthly message allowance (covers hosted-model costs) |
 | **Later: App** | Restaurant's own branded iOS app |
 
@@ -117,6 +124,24 @@ Free trial with no card to start onboarding. After a failed payment and grace pe
 - **SMS (US)** is the phone launch default because it works on every phone. It needs A2P 10DLC brand and campaign registration, so **start registering early**. One shared LowGear number serves all owners. Customer order-status texts would be a separate campaign.
 - **WhatsApp** comes when an owner asks for it. Since 2026-01-15 Meta bans general-purpose AI chatbots on the Business API, while AI serving a business purpose is allowed. Keep the copilot strictly about the restaurant and check Meta's terms before relying on it. Alerts and summaries need pre-approved templates.
 
+### 2.8 Order safety net
+An online order nobody sees is the fastest way to lose a restaurant. These ship before the first live order.
+
+**Missed-order alarm.** The clock starts when an order reaches the kitchen, and only runs during opening hours. Default times, adjustable per restaurant:
+
+| After | What happens |
+|---|---|
+| 0 min | Board rings until someone responds; backup email |
+| 3 min | **Text and phone call to the owner**, then the next contact |
+| 6 min | New online orders pause; the customer is told it's taking longer than usual |
+| 15 min | Order is cancelled, the card hold is released, and the customer is told right away |
+
+Calls don't need A2P 10DLC registration, but texts do. So the alarm works by phone call from day one, and texts join once registration clears.
+
+**Tablet check.** The order board checks in every 30 seconds. If no board has checked in for 2 minutes during opening hours, online ordering pauses and the owner is contacted. It resumes by itself when a board is back, unless a person paused it. The board also keeps the tablet's screen awake.
+
+**Every pause has a reason** (owner, missed order, tablet offline), shown to the owner in plain words, with one tap to resume.
+
 ---
 
 ## 3. Architecture
@@ -131,6 +156,7 @@ Free trial with no card to start onboarding. After a failed payment and grace pe
                                │   │ MCP / OpenAPI       │
  Owner (web chat / SMS) ───────┘   │ copilot engine ─────┼──► LowGear gateway · Twilio (SMS)
                                    └─────────────────────┘──► Web Push · Resend (email)
+                                                          ──► Stripe (cards) · Twilio (alarm calls)
 ```
 
 ---
@@ -160,17 +186,22 @@ lowgear/
 
 | Table | Key columns |
 |---|---|
-| `restaurants` | id, slug, name, description, cuisine, phone, address, lat/lng, timezone, status, ordering_paused, agent_ordering_enabled |
+| `restaurants` | id, slug, name, description, cuisine, phone, address, lat/lng, timezone, status, ordering_paused, pause_reason, pay_at_pickup_enabled, agent_ordering_enabled |
 | `restaurant_members` | restaurant_id, user_id, role (`owner`/`manager`/`staff`) |
 | `branding` | restaurant_id, logo_url, cover_url, primary_color, accent_color, font |
 | `opening_hours` / `special_hours` | restaurant_id, weekday or date, opens_at, closes_at |
 | `menu_categories` | id, restaurant_id, name, position, is_active |
-| `menu_items` | id, restaurant_id, category_id, name, description, price_cents, photo_url, dietary_tags[], allergens[], is_available, position |
+| `menu_items` | id, restaurant_id, category_id, name, description, price_cents, photo_url, dietary_tags[], allergens[], is_available, online_remaining (null = not counted), online_daily_portions, position |
 | `modifier_groups` / `modifiers` / `menu_item_modifier_groups` | e.g. "Spice level" (required, pick 1) → Mild/Medium/Hot (+price) |
 | `menu_snapshots` | restaurant_id, version, published_at, data (jsonb) — what the site, chat and agents read |
 | `customers` | id, restaurant_id, name, phone, email (no public read) |
 | `customer_consents` | customer_id, restaurant_id, channel (`email`/`sms`), wording, granted_at, revoked_at |
 | `orders` | id, restaurant_id, customer_id, number, status, pickup_time, totals (cents), currency, payment_status, source (`web`/`chat`/`agent`), idempotency_key, status_token |
+| `payment_accounts` | restaurant_id, stripe_account_id, charges_enabled, updated_at |
+| `payments` | order_id, restaurant_id, stripe_payment_intent_id, status (`held`/`charged`/`released`/`refunded`/`failed`), amount and refunded (cents), at |
+| `alert_contacts` | restaurant_id, name, phone, position, verified_at, consent wording and time |
+| `order_alerts` | order_id, restaurant_id, step, channel, result, at |
+| `board_sessions` | restaurant_id, device_id, last_seen_at |
 | `order_items` | order_id, menu_item_id, name_snapshot, unit_price_cents, qty, modifiers_snapshot (jsonb), notes |
 | `order_events` | order_id, from_status, to_status, actor, at |
 | `order_intents` | id, restaurant_id, agent_id, cart (jsonb), verification_method, expires_at, confirmed_order_id |
@@ -201,8 +232,8 @@ Subdomain routing, branded theme, home (hours, open now, map, call), menu (categ
 **Exit:** Lighthouse mobile ≥ 90; menu indexable; looks like *their* brand.
 
 ### Phase 3 — Ordering & order board (L) · MVP 1
-Cart with modifiers and notes, pickup time, guest checkout, pay at pickup, server re-pricing, idempotent placement, status page, email receipt, contact opt-in, simple upsells; basic sales numbers; admin order board on Realtime with sound alert, accept with ETA / reject, ready, complete, history.
-**Exit:** pilot restaurant takes real orders end-to-end for a week.
+Cart with modifiers and notes, pickup time, guest checkout, **card payment (hold, then charge on accept)**, portion counts, server re-pricing, idempotent placement, status page, email receipt, contact opt-in, simple upsells; basic sales numbers; admin order board on Realtime with sound alert, accept with ETA / reject, ready, complete, history; **missed-order alarm and tablet check** (section 2.8).
+**Exit:** pilot restaurant takes real, paid orders end-to-end for a week with none missed.
 
 ### Phase 4 — Home-screen install + alerts (S–M) · MVP 3
 Per-restaurant manifest and icons, service worker (offline menu shell), install prompt (with "Add to Home Screen" guidance on iPhone, where web push only works once installed), web push for order accepted/ready, staff push for new orders.
@@ -226,19 +257,19 @@ Plans, trial, Stripe Checkout, Customer Portal, webhook, feature gates, ordering
 ---
 
 ## 7. Out of scope for MVP
-Online payments (Stripe Connect) · delivery · reservations · catering orders (the chat assistant takes catering *inquiries* only) · multi-location chains · loyalty/coupons · marketing campaigns · custom domains · customer SMS/phone ordering agent · WhatsApp channel · native apps.
+Delivery · ingredient inventory · reservations · catering orders (the chat assistant takes catering *inquiries* only) · multi-location chains · loyalty/coupons · marketing campaigns · custom domains · customer SMS/phone ordering agent · WhatsApp channel · native apps.
 
 **Not planned at all:** a POS or POS integrations.
 
 ## 8. After MVP
 **Strong next candidates**
 1. **SMS / missed-call and AI phone ordering** — restaurants lose orders when they can't answer during the rush. Same assistant, new front end.
-2. **Online payments** via Stripe Connect + Apple Pay / Google Pay on the web.
+2. **Delivery** via DoorDash Drive or similar, and **rewards**. These two are what an Owner.com customer would miss most.
 3. **Custom domains** for restaurants that already own one.
 4. **Dine-in QR ordering** — reuses the storefront.
 5. **WhatsApp** for the owner copilot.
 
-**Later:** loyalty and rewards · automated win-back campaigns · review requester · catering orders · delivery via DoorDash Drive or similar · free "restaurant grader" as a sales tool.
+**Later:** automated win-back campaigns · review requester · catering orders · free "restaurant grader" as a sales tool.
 
 ## 9. iOS apps (later)
 Deferred until pilot data shows enough repeat customers. When we do it:
@@ -251,25 +282,46 @@ Deferred until pilot data shows enough repeat customers. When we do it:
 **Target area:** Westborough and Shrewsbury, MA — Indian, Thai and local independents.
 Candidates: Mitti Chulha (Westborough), Jay Bhavani, Dean's / Dean Park Pizza (to confirm which location).
 
+### The pitch
+> **A site that feels like your restaurant, run by text, for one low flat price. No order fees from us, for you or your guests.**
+
+Two cautions. Don't promise "by text" to a restaurant until SMS is live (M9-7); until then, say "by chat". And the first line depends on the site designs, which aren't settled yet (section 11).
+
 **Competition to plan around:** many local restaurants already use Toast online ordering, which is also commission-free, plus DoorDash/Uber Eats/Slice for discovery, and some have their own branded ordering app. So "no commission" alone isn't the pitch. Ours is:
 - AI chat ordering on their own site (and catering inquiries, for restaurants that cater).
-- Orderable by AI assistants (agent-callable ordering) — nobody local offers this.
-- A fast, branded website that ranks, set up in minutes.
+- A site that looks and sounds like the restaurant, not a template.
+- Changes by text message, with no dashboard to learn.
+- Set up in minutes, from a photo of the menu.
 
 ### Versus Owner.com
-The closest national competitor: an "AI platform for restaurants" sold through demos with heavy hands-on support. Facts below were checked 2026-12-19.
+The closest national competitor: an "AI platform for restaurants" sold through demos with heavy hands-on support. Pricing was checked 2026-12-26 and the local sites 2026-12-25.
 
-- **Offers:** website, SEO, reviews and listings; online ordering, upsells, delivery, catering, AI phone ordering; branded app, email/SMS marketing, loyalty; POS and an "Owner Agent" (both new).
-- **Pricing:** Flex $249/mo + 5% per order; Flat $499/mo with no restaurant fee. A 5% guest fee applies on both.
+- **Pricing:** Flex $249/mo + 5% per order; Flat $499/mo with no restaurant fee. Guests pay another 5% on both. Month-to-month, no cancellation fee. Example: on $3,000 a month of online orders, Flex costs the restaurant $399 and its guests $150.
+- **Already here:** Mawa House (Westborough) and Mirchi Nation (Marlborough, Quincy, Brookline). Both sites use the same layout with a different logo and color.
+- **They already have AI ordering.** Mirchi Nation's site has an "Order with AI" page for Claude, ChatGPT and Muse. So ours is something every site includes, **not the headline**.
+
+| | Owner.com | Us |
+|---|---|---|
+| Pickup ordering, card payment | Yes | MVP |
+| Ordering through AI assistants | Yes | MVP |
+| Order fees | 5% guest fee on every plan, plus 5% on Flex | None from us |
+| Look and voice | Shared template | The restaurant's own |
+| Run by text or chat | Has an "Owner Agent"; channels not checked | MVP |
+| Delivery, rewards, marketing | Yes | After MVP |
+| Branded app | Yes | Home-screen install now; app later |
 
 **How we win:**
-1. **Price.** No big-company baggage. Target the restaurants Owner prices out (under $5k/mo online): a low flat monthly price, no order fee, no guest fee. Cheapest-model routing keeps AI cost per restaurant low.
-2. **AI-agent ordering is the headline.** Owner sells "rank higher on Google"; we sell being found and ordered from inside AI assistants such as ChatGPT and Claude. Pitch it as "the new Google", with checkout as the proof.
-3. **Phone-first copilot.** Owner has an assistant too, so our edge is the channel and the simplicity.
-4. **Control.** Their own look, and they can export their data and customer list anytime. Their own domain comes after the MVP, so don't promise it yet.
-5. **Self-serve in minutes.** Paper menu to live site with no demo call, plus a "we set it up for you" fallback.
+1. **Price.** One low flat price with no order fee and no guest fee. Cheapest-model routing keeps our AI cost per restaurant low.
+2. **Identity.** Their own look and their own words.
+3. **Ease.** Paper menu to live site in minutes, then changes by message.
+4. **Control.** They can export their data and customer list anytime. Their own domain comes after the MVP, so don't promise it yet.
 
-**Risk to respect:** Owner's hand-holding is a big part of why owners like them. Self-serve has to feel effortless.
+**Risk to respect:** reviewers praise Owner.com's support more than anything else. Self-serve has to feel effortless, and the first restaurants get us personally.
+
+**Who to pitch, in order:**
+1. **Restaurants without Owner.com**, with weak or third-party-only online ordering. The MVP is a clear step up for them.
+2. **Owner.com customers who mostly do pickup.** Offer a free 30-day trial alongside Owner.com, not instead of it. Before they leave, check who controls their domain and export their customer list.
+3. **Not yet:** Owner.com customers who rely on delivery, rewards or the app. Come back once those exist.
 
 **Pilot pick:** a restaurant with weak or third-party-only online ordering is the easiest first pilot. A restaurant that already has an app (e.g. Mitti Chulha) gets a "works alongside what you have" pitch: chat assistant + catering + agent ordering, not a replacement.
 
@@ -284,19 +336,22 @@ Talk to 5–10 owners before the MVP is finished. These conversations are also t
 1. **Pilot restaurant** — first pick, and what each candidate uses for ordering today.
 2. **Domain** for restaurant sites (`{slug}.<domain>`).
 3. **First phone channel** — SMS by default; the pilot owner's habits decide.
+4. **Site designs** — which of the design directions we build. The pitch depends on this.
+5. **Sales tax** — owners enter their own meals tax rate, with a suggested one? Needed before card payment, because the charged total has to be right.
+6. **Tips** — offer a tip at checkout?
 
 Deferred until after the MVP: tier prices, and whether AI features sit in every tier.
 Default unless changed: agent orders are verified by email confirm link.
 
 ## 12. Prerequisites
-Node.js LTS + pnpm · Docker + Supabase CLI · Vercel account · Resend account · Twilio account + A2P 10DLC registration · (later) Stripe account in test mode.
+Node.js LTS + pnpm · Docker + Supabase CLI · Vercel account · Resend account · Twilio account (calls and texts) + A2P 10DLC registration · Stripe account with Connect, in test mode first.
 
 ## 13. Immediate next steps
-1. Pick the domain placeholder and pilot restaurant.
-2. Start A2P 10DLC registration and the first owner conversations.
-3. Phase 0 scaffold on this branch.
-4. Onboarding wizard against the seeded demo restaurant.
+1. Rik: pick the site designs, domain and pilot restaurant; open the Stripe and Twilio accounts; start A2P 10DLC registration; begin the owner conversations.
+2. Build: the rest of M2 (menu manager, modifiers, menu import), then M3 and M4.
 
 ---
 
 **Sources (2026-12-19):** Owner.com: owner.com, owner.com/pricing, getsauce.com/post/owner-com-pricing-fees · WhatsApp policy: respond.io/blog/whatsapp-chatbot-policy-2026 · A2P 10DLC: getterms.io/blog/what-is-a2p-10dlc
+
+**Sources (2026-12-25 and 26):** owner.com/pricing · mirchination.com and its /order-with-ai page · mawahouse.com · Stripe: docs.stripe.com/connect/direct-charges-fee-payer-behavior, docs.stripe.com/payments/place-a-hold-on-a-payment-method, stripe.com/connect/pricing, stripe.com/pricing

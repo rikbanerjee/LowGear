@@ -1,9 +1,9 @@
 # Restaurant MVP — Dev Build Plan
 
 Companion to [PLAN.md](./PLAN.md) (the what and why). This file is the **how**: milestones, tickets, acceptance checks and the order to build in.
-Branch: `restaurant-mvp` · Last updated: 2026-12-25
+Branch: `restaurant-mvp` · Last updated: 2026-12-26
 
-MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering, **(5)** owner copilot (web chat, then SMS).
+MVP scope: **(1)** personalized website with ordering and card payment, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering, **(5)** owner copilot (web chat, then SMS).
 
 ---
 
@@ -28,7 +28,8 @@ MVP scope: **(1)** personalized website with ordering, **(2)** web chat ordering
   - Sold-out is live and separate from publishing; staff can flip it but can't change prices.
   - Allergens can be "not stated", which is different from "none". Never show it as allergen free.
   - Orders have a `tax_cents` field. How each restaurant's tax rate is set is still to be decided before M4-4.
-- Needs Rik: a hosted Supabase project (with the two email templates in `supabase/templates`, the site address in the redirect allow list, and an email provider), M0-6 (connect the repo to a Vercel account), Google sign-in keys (optional), M9-7 (A2P 10DLC registration).
+- Added 2026-12-26: card payment (M4-14 to M4-16), missed-order alarm (M4-17), tablet check (M4-18), portion counts (M4-19).
+- Needs Rik: a hosted Supabase project (with the two email templates in `supabase/templates`, the site address in the redirect allow list, and an email provider), M0-6 (connect the repo to a Vercel account), Google sign-in keys (optional), M9-7 (A2P 10DLC registration), a Stripe account with Connect, a Twilio account for alarm calls.
 - `packages/ordering-tools` and `packages/copilot` get created with M6 and M9 rather than sitting empty.
 - For now, work is committed straight to `restaurant-mvp`.
 
@@ -112,19 +113,27 @@ M0 Foundations
 |---|---|---|---|
 | M4-1 | Cart | `packages/ordering`: cart model, line pricing with modifiers, persisted in local storage per restaurant | Unit tests for pricing edge cases |
 | M4-2 | Pickup time | ASAP or slot within hours, prep-time buffer, closed-day handling, timezone-correct | Tests across DST and split hours |
-| M4-3 | Checkout | Guest name + phone or email; notes; pay at pickup; terms line | Order placed from mobile Safari |
-| M4-4 | Server placement | Route handler: re-price from published snapshot + live availability, add meals tax, reject paused/closed/sold-out, idempotency key, transactional insert, order number | Duplicate submit makes one order |
+| M4-3 | Checkout | Guest name + phone or email; notes; card payment (M4-15), or pay at pickup if the owner allows it; terms line | Order placed from mobile Safari |
+| M4-4 | Server placement | Route handler: re-price from published snapshot + live availability, add meals tax, reject paused/closed/sold-out/not enough portions, idempotency key, transactional insert, order number | Duplicate submit makes one order |
 | M4-5 | Customer status page | `/s/[slug]/o/[status_token]`; live status via Realtime (polling fallback) | Updates without refresh |
-| M4-6 | Receipts | Resend email to customer; email to restaurant as backup alert | Both arrive |
+| M4-6 | Receipts | Resend email to customer with what was held or charged; email to restaurant as backup alert | Both arrive |
 | M4-7 | Order board | `/admin/orders`: new/accepted/ready columns, sound + title flash on new order, accept with ETA, reject with reason, ready, complete | Works on a kitchen tablet |
 | M4-8 | State machine | Allowed transitions enforced in SQL function; `order_events` audit with actor | Invalid transition refused |
 | M4-9 | Order history | Search by number/name/date; daily totals | — |
-| M4-10 | E2E tests | Playwright: browse → cart → checkout → staff accepts → customer sees ready | Runs in CI on preview |
+| M4-10 | E2E tests | Playwright: browse → cart → pay with a Stripe test card → staff accepts → customer sees ready; also declined card, rejected order and missed order | Runs in CI on preview |
 | M4-11 | Contact capture | Email/SMS opt-in at checkout, unticked by default; `customer_consents` (add in M1-4) stores wording and time; owner CSV export | Opt-in recorded; no opt-in means not on the list |
 | M4-12 | Simple upsells | Owner picks suggested add-ons; shown once at checkout | Added item is re-priced server-side |
 | M4-13 | Sales numbers | Orders, revenue, top items, split by source (`web`/`chat`/`agent`) | Matches order history totals |
+| M4-14 | Connect Stripe (M) | Owner links or creates a Stripe account from admin. Direct charges; Stripe collects its own fees and carries losses; no application fee. Tables `payment_accounts`, `payments` with RLS | Card checkout switches on only when Stripe says the account can take charges |
+| M4-15 | Card checkout (M) | Stripe's own payment form incl. Apple Pay / Google Pay. New order status `awaiting_payment`, hidden from the board. Card is held, not charged. Only the verified webhook moves the order to `pending`. Unpaid checkouts expire after 10 minutes | Closing the tab mid-payment never leaves a paid order the kitchen can't see |
+| M4-16 | Charge, release, refund (M) | Charge on accept; release the hold on reject, cancel or timeout; full and partial refunds (owner/manager). Safe to retry. A daily check compares our records with Stripe | Rejected order shows no charge; double-tapping Accept charges once |
+| M4-17 | Missed-order alarm (M) | Steps at 3, 6 and 15 minutes (PLAN.md §2.8), run by a scheduled server job, not by the board. `alert_contacts` with a verified phone and recorded consent; Twilio voice first, SMS once 10DLC clears; every step logged in `order_alerts`; test-call button in admin | With the board closed, the owner's phone rings within 4 minutes |
+| M4-18 | Tablet check (S) | Board check-in every 30 s to `board_sessions`; no check-in for 2 min in opening hours → pause with a reason + alert; auto-resume; screen wake lock; big "You're offline" banner on the board | Turning off the tablet's Wi-Fi pauses ordering; turning it on resumes |
+| M4-19 | Portion counts (M) | `online_remaining` and optional daily reset. One atomic update at placement, so two people can't buy the last one; returned on expiry, reject or cancel. "Only 3 left" on the site; staff can edit counts | 20 simultaneous orders for 5 portions give exactly 5 orders |
 
-**★ Pilot-ready checkpoint (MVP 1):** a restaurant runs real pickup orders for a week.
+Build order inside M4: M4-1 to M4-8, then M4-14 to M4-16, then M4-17 to M4-19, then the rest. **No live orders before M4-17 and M4-18 pass.**
+
+**★ Pilot-ready checkpoint (MVP 1):** a restaurant runs real, paid pickup orders for a week with none missed.
 
 ## M5 — Home-screen install + alerts (M) · MVP 3
 
@@ -160,7 +169,7 @@ M0 Foundations
 | M7-1 | MCP endpoint | `/s/[slug]/mcp` (Streamable HTTP) exposing the M6-1 read tools + `quote_cart`, `create_order_intent`, `get_order_status` | Connects from an MCP client and lists tools |
 | M7-2 | OpenAPI | Same tools as REST under `/s/[slug]/api/v1`, generated spec | Spec validates |
 | M7-3 | Discovery | `/.well-known/` agent discovery file + `llms.txt` per restaurant; links from JSON-LD | Agents find the endpoint from the site |
-| M7-4 | Order intents | Intent → confirm link by email (free, default) or SMS code (later); expires; becomes an order only after the customer confirms | Unconfirmed intent never reaches the kitchen |
+| M7-4 | Order intents | Intent → confirm link by email (free, default) or SMS code (later); expires; becomes an order only after the customer confirms and pays | Unconfirmed intent never reaches the kitchen |
 | M7-5 | Abuse controls | Rate limits per agent/IP/phone, per-restaurant kill switch, `agent_requests` log | Limits enforced in tests |
 | M7-6 | Bazaar alignment | Map tool schemas to Bazaar Protocol / RetailAgentOS objects; document in `docs/` | Mapping doc reviewed |
 | M7-7 | Agent E2E | Script an external agent (e.g. Claude with MCP) ordering from the pilot menu | Order appears after confirmation |
@@ -172,9 +181,9 @@ Depends on M2, M4 and M6-1 patterns. Build before M8. Start M9-7 registration du
 | ID | Task | Details | Done when |
 |---|---|---|---|
 | M9-1 | Copilot engine | `packages/copilot`: channel-agnostic message in/out, LowGear routing, `copilot_*` tables with RLS | Same test script passes through a fake channel |
-| M9-2 | Admin tools | `set_availability`, `update_price`, `add_item`, `update_hours`, `pause_ordering`, `get_sales_summary`; reuse admin logic and role checks | Staff role can't change prices |
+| M9-2 | Admin tools | `set_availability`, `set_portions`, `update_price`, `add_item`, `update_hours`, `pause_ordering`, `get_sales_summary`; reuse admin logic and role checks | Staff role can't change prices |
 | M9-3 | Preview & confirm | Every write is a proposed action; applied only on an explicit yes; preview link for visual changes; expires | Nothing changes without a confirm |
-| M9-4 | Web chat channel | Chat panel in `/admin` | Sold-out, price change and new special all work |
+| M9-4 | Web chat channel | Chat panel in `/admin` | Sold-out, portion count, price change and new special all work |
 | M9-5 | Photo & voice | Specials-board photo → items (reuse M2-10); voice note → transcript | Both end in a confirm step |
 | M9-6 | Proactive messages | New-order alert, end-of-day summary, sold-out demand nudge, weekly AI-orders line; opt-out per type | Sent at the restaurant's local time |
 | M9-7 | SMS channel | Twilio adapter; A2P 10DLC brand + campaign; phone verification; STOP/HELP handling | Pilot owner marks an item sold out by text |
@@ -191,6 +200,8 @@ Depends on M2, M4 and M6-1 patterns. Build before M8. Start M9-7 registration du
 | M8-5 | Load test order placement at dinner-rush levels |
 | M8-6 | Restaurant onboarding guide + short video |
 | M8-7 | Billing (Stripe) — before restaurant #2 (see PLAN.md §2.6) |
+| M8-8 | Stripe live mode: live webhooks, one real order charged and one refunded with a real card |
+| M8-9 | Safety-net drill at the pilot restaurant: missed order, tablet offline, last portion |
 
 ---
 
@@ -198,18 +209,22 @@ Depends on M2, M4 and M6-1 patterns. Build before M8. Start M9-7 registration du
 
 | Layer | Tool | Covers |
 |---|---|---|
-| Database | pgTAP | RLS isolation, publish function, order state machine |
+| Database | pgTAP | RLS isolation, publish function, order state machine, portion counts under simultaneous orders |
 | Logic | Vitest | Cart pricing, modifiers, pickup slots/timezones, tool schemas |
 | Assistant | Eval script (CI, nightly) | Cart accuracy, refusals, cost per conversation |
 | End-to-end | Playwright | Onboard → publish → order → board → status; agent intent confirm |
+| Payments | Stripe test mode + webhook replay | Declines, late or repeated webhooks, hold released, refunds |
 | Performance | Lighthouse CI | Storefront mobile ≥ 90 |
 
 ## 3. Risks to watch
 
 | Risk | Mitigation |
 |---|---|
-| Restaurant misses orders (tablet asleep, no sound) | Board sound + staff push + backup email; "unaccepted after 3 min" alert |
-| Fake / no-show orders with pay-at-pickup | Phone/email required; agent orders need confirmation; easy block list |
+| Restaurant misses orders (tablet asleep, no sound) | Alarm by phone call at 3 min, pause at 6, cancel and release the card at 15 (M4-17); tablet check (M4-18); staff push; backup email |
+| Fake / no-show orders | Card payment is the default; pay at pickup is opt-in; phone/email required; agent orders need confirmation; easy block list |
+| Customer charged but no order, or the reverse | Hold first, charge on accept; webhook decides, not the browser; daily check against Stripe (M4-16) |
+| Portion count wrong because of walk-in sales | Count is an online set-aside, explained in those words; one tap to change it |
+| Restaurant can't pass Stripe's checks | Pay at pickup still works; start Stripe setup during onboarding |
 | Wrong allergen answer from chat | Answers only from structured data; otherwise defer to staff; eval set |
 | iPhone users never install the PWA | Email receipt + status link still work; push is a bonus, not required |
 | Menu entry effort kills onboarding | M2-10 menu import from photo/PDF/text |
