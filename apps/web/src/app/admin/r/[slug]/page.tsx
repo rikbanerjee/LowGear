@@ -6,7 +6,8 @@ export default async function RestaurantOverview({ params }: PageProps<"/admin/r
   const steps = [
     { href: "details", label: "Address and contact", done: Boolean(r.address && r.phone) },
     { href: "hours", label: "Opening hours", done: r.opening_hours.length > 0 },
-    { href: "look", label: "Look and color", done: true },
+    { href: "look", label: "Look", done: true },
+    { href: "words", label: "Home page words", done: Boolean(r.branding?.story) },
   ];
   return (
     <>

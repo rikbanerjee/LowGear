@@ -18,7 +18,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types --local --lang typescript --schema public > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts"
+    "db:types": "supabase gen types --local --lang typescript --schema public > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts",
+    "demo:data": "pnpm --filter @lowgear/db demo:data"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -1,14 +1,53 @@
 @import "tailwindcss";
-@source "../../../../packages/ui/src";
 
+/* Restaurant site colors. Values come from siteTheme() in packages/ui. */
 @theme inline {
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-brand-accent: var(--brand-accent);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ground: var(--ground);
+  --color-on-ground: var(--on-ground);
+  --color-title-on-ground: var(--title-on-ground);
+  --color-deep: var(--deep);
+  --color-on-deep: var(--on-deep);
+  --color-title-on-deep: var(--title-on-deep);
+  --color-button: var(--button);
+  --color-on-button: var(--on-button);
+  --color-title-on-page: var(--title-on-page);
+  --color-accent-on-white: var(--accent-on-white);
+  --color-link: var(--link);
+  --color-extra: var(--extra);
+  --color-on-extra: var(--on-extra);
+  --color-extra2: var(--extra2);
+  --radius-site: var(--radius);
 }
 
-:root {
-  --brand: #1f2937;
-  --brand-foreground: #ffffff;
-  --brand-accent: #f59e0b;
+.site {
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.site :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.04;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.handwritten {
+  font-family: Caveat, cursive;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }

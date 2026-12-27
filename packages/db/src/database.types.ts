@@ -6,28 +6,49 @@ export type Database = {
       branding: {
         Row: {
           accent_color: string;
+          announcement: string;
           cover_url: string | null;
-          font: string | null;
+          faqs: NonNullable<Json>;
+          headline: string;
           logo_url: string | null;
+          offers_catering: boolean;
+          owner_photo_url: string | null;
           primary_color: string;
           restaurant_id: string;
+          story: string;
+          story_by: string;
+          style: string;
         };
         ComputedFields: never;
         Insert: {
           accent_color?: string;
+          announcement?: string;
           cover_url?: string | null;
-          font?: string | null;
+          faqs?: NonNullable<Json>;
+          headline?: string;
           logo_url?: string | null;
+          offers_catering?: boolean;
+          owner_photo_url?: string | null;
           primary_color?: string;
           restaurant_id: string;
+          story?: string;
+          story_by?: string;
+          style?: string;
         };
         Update: {
           accent_color?: string;
+          announcement?: string;
           cover_url?: string | null;
-          font?: string | null;
+          faqs?: NonNullable<Json>;
+          headline?: string;
           logo_url?: string | null;
+          offers_catering?: boolean;
+          owner_photo_url?: string | null;
           primary_color?: string;
           restaurant_id?: string;
+          story?: string;
+          story_by?: string;
+          style?: string;
         };
         Relationships: [
           {
@@ -702,6 +723,7 @@ export type Database = {
           name: string;
           ordering_paused: boolean;
           phone: string | null;
+          pickup_minutes: number;
           slug: string;
           status: Database["public"]["Enums"]["restaurant_status"];
           timezone: string;
@@ -720,6 +742,7 @@ export type Database = {
           name: string;
           ordering_paused?: boolean;
           phone?: string | null;
+          pickup_minutes?: number;
           slug: string;
           status?: Database["public"]["Enums"]["restaurant_status"];
           timezone?: string;
@@ -737,6 +760,7 @@ export type Database = {
           name?: string;
           ordering_paused?: boolean;
           phone?: string | null;
+          pickup_minutes?: number;
           slug?: string;
           status?: Database["public"]["Enums"]["restaurant_status"];
           timezone?: string;

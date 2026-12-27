@@ -1,0 +1,15 @@
+/* Only the fonts a page uses are downloaded by the browser. */
+@import "@fontsource/yatra-one/latin-400.css";
+@import "@fontsource/hind/latin-400.css";
+@import "@fontsource/hind/latin-500.css";
+@import "@fontsource/hind/latin-700.css";
+@import "@fontsource/shrikhand/latin-400.css";
+@import "@fontsource/outfit/latin-400.css";
+@import "@fontsource/outfit/latin-500.css";
+@import "@fontsource/outfit/latin-700.css";
+@import "@fontsource/unbounded/latin-700.css";
+@import "@fontsource/unbounded/latin-900.css";
+@import "@fontsource/sora/latin-400.css";
+@import "@fontsource/sora/latin-600.css";
+@import "@fontsource/sora/latin-700.css";
+@import "@fontsource/caveat/latin-700.css";

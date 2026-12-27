@@ -1,2 +1,2 @@
 export * from "./contrast";
-export * from "./restaurant-theme";
+export * from "./site-theme";

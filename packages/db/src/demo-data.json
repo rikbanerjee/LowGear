@@ -1,0 +1,1631 @@
+[
+  {
+    "restaurant": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "slug": "saffron-lane",
+      "name": "Saffron Lane",
+      "description": "Home-style North Indian cooking, tandoor breads and slow-cooked curries.",
+      "cuisine": "Indian",
+      "phone": "+1 508-555-0101",
+      "address": "1 Demo Street, Westborough, MA",
+      "timezone": "America/New_York",
+      "orderingPaused": false,
+      "pickupMinutes": 25,
+      "hours": [
+        {
+          "weekday": 0,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 0,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 2,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 2,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 3,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 3,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 4,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 4,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 5,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 5,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 6,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 6,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        }
+      ],
+      "specialHours": [],
+      "site": {
+        "style": "bohemian",
+        "primaryColor": "#7a1f1f",
+        "accentColor": "#e8a33d",
+        "coverUrl": null,
+        "ownerPhotoUrl": null,
+        "headline": "",
+        "story": "",
+        "storyBy": "",
+        "announcement": "",
+        "offersCatering": false,
+        "faqs": []
+      }
+    },
+    "version": 1,
+    "menu": {
+      "currency": "USD",
+      "categories": [
+        {
+          "id": "f0c0749b-e29a-41c3-8bd3-6a95a2195681",
+          "name": "Starters",
+          "description": "",
+          "items": [
+            {
+              "id": "debf31d4-c3a0-4b03-9257-10e7653c0977",
+              "name": "Vegetable Samosa",
+              "description": "Two crisp pastries with spiced potato and peas.",
+              "price_cents": 599,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "vegan"],
+              "allergens": ["wheat"],
+              "modifier_groups": []
+            },
+            {
+              "id": "b4c9a1b2-b1c3-4d80-ad4c-980674e26b16",
+              "name": "Onion Pakora",
+              "description": "Chickpea-battered onion fritters with mint chutney.",
+              "price_cents": 699,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "vegan"],
+              "allergens": [],
+              "modifier_groups": []
+            },
+            {
+              "id": "f906a843-0ab5-4752-a3a8-8de3d9651c10",
+              "name": "Chicken 65",
+              "description": "Fried chicken tossed with curry leaves and chili.",
+              "price_cents": 1099,
+              "photo_url": null,
+              "dietary_tags": ["halal"],
+              "allergens": ["egg"],
+              "modifier_groups": []
+            }
+          ]
+        },
+        {
+          "id": "237a70c2-4eb6-4797-b207-6ce990bc06df",
+          "name": "Curries",
+          "description": "",
+          "items": [
+            {
+              "id": "03892c7c-c37b-42af-b7b8-3c558fc8a280",
+              "name": "Butter Chicken",
+              "description": "Tandoor chicken in a creamy tomato sauce.",
+              "price_cents": 1699,
+              "photo_url": null,
+              "dietary_tags": ["halal", "gluten_free"],
+              "allergens": ["milk", "tree_nuts"],
+              "modifier_groups": [
+                {
+                  "id": "ac21872f-0871-4716-8831-cb0f0ddcb754",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "7c36aba7-b717-45d2-8dad-ba77482cffe7",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "d9800d80-b8b4-49f9-b1ef-e75beca6b558",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "a99706cd-0918-4cee-9edf-9464d6bfc453",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "c5d877e5-55f4-4101-bb7a-5f8209c53203",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "5ae08655-887e-4e80-814a-87ad3f9a6f76",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "718a7793-ff6d-4d79-9df3-8b60f38da08e",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "b1be00c7-046d-4e66-b816-8dd18bb86716",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "51802934-ab40-4523-95a2-5543cda09e08",
+              "name": "Goat Curry",
+              "description": "Bone-in goat, slow-cooked with whole spices.",
+              "price_cents": 1899,
+              "photo_url": null,
+              "dietary_tags": ["halal", "gluten_free", "dairy_free"],
+              "allergens": null,
+              "modifier_groups": [
+                {
+                  "id": "ac21872f-0871-4716-8831-cb0f0ddcb754",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "7c36aba7-b717-45d2-8dad-ba77482cffe7",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "d9800d80-b8b4-49f9-b1ef-e75beca6b558",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "a99706cd-0918-4cee-9edf-9464d6bfc453",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "c5d877e5-55f4-4101-bb7a-5f8209c53203",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "5ae08655-887e-4e80-814a-87ad3f9a6f76",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "718a7793-ff6d-4d79-9df3-8b60f38da08e",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "b1be00c7-046d-4e66-b816-8dd18bb86716",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "32e73a97-f0bb-446b-91e6-eb16f5916352",
+              "name": "Palak Paneer",
+              "description": "Paneer in a smooth spinach sauce.",
+              "price_cents": 1499,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "ac21872f-0871-4716-8831-cb0f0ddcb754",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "7c36aba7-b717-45d2-8dad-ba77482cffe7",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "d9800d80-b8b4-49f9-b1ef-e75beca6b558",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "a99706cd-0918-4cee-9edf-9464d6bfc453",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "c5d877e5-55f4-4101-bb7a-5f8209c53203",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "5ae08655-887e-4e80-814a-87ad3f9a6f76",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "718a7793-ff6d-4d79-9df3-8b60f38da08e",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "b1be00c7-046d-4e66-b816-8dd18bb86716",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "b7cf61f3-9bcd-42d9-89c1-4ee6f477ffe4",
+              "name": "Chana Masala",
+              "description": "Chickpeas in an onion and tomato gravy.",
+              "price_cents": 1299,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "vegan", "gluten_free"],
+              "allergens": [],
+              "modifier_groups": [
+                {
+                  "id": "ac21872f-0871-4716-8831-cb0f0ddcb754",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "7c36aba7-b717-45d2-8dad-ba77482cffe7",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "d9800d80-b8b4-49f9-b1ef-e75beca6b558",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "a99706cd-0918-4cee-9edf-9464d6bfc453",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "c5d877e5-55f4-4101-bb7a-5f8209c53203",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "5ae08655-887e-4e80-814a-87ad3f9a6f76",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "718a7793-ff6d-4d79-9df3-8b60f38da08e",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "b1be00c7-046d-4e66-b816-8dd18bb86716",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "a053fee2-9237-44d7-8638-b6e99292f705",
+              "name": "Jain Dal Tadka",
+              "description": "Yellow lentils with cumin, no onion or garlic.",
+              "price_cents": 1199,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "jain", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "ac21872f-0871-4716-8831-cb0f0ddcb754",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "7c36aba7-b717-45d2-8dad-ba77482cffe7",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "d9800d80-b8b4-49f9-b1ef-e75beca6b558",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "a99706cd-0918-4cee-9edf-9464d6bfc453",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "c5d877e5-55f4-4101-bb7a-5f8209c53203",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "5ae08655-887e-4e80-814a-87ad3f9a6f76",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "718a7793-ff6d-4d79-9df3-8b60f38da08e",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "b1be00c7-046d-4e66-b816-8dd18bb86716",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ee7c260c-ca0b-4fda-8ee2-00c477db9f74",
+          "name": "Biryani",
+          "description": "",
+          "items": [
+            {
+              "id": "aec8634c-9b0c-42d5-adb7-e2a1e5a14e07",
+              "name": "Chicken Biryani",
+              "description": "Layered basmati rice and chicken, with raita.",
+              "price_cents": 1599,
+              "photo_url": null,
+              "dietary_tags": ["halal"],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "ac21872f-0871-4716-8831-cb0f0ddcb754",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "7c36aba7-b717-45d2-8dad-ba77482cffe7",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "d9800d80-b8b4-49f9-b1ef-e75beca6b558",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "a99706cd-0918-4cee-9edf-9464d6bfc453",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "73271d8f-0f8c-4edf-b331-3fd5566f9c13",
+              "name": "Vegetable Biryani",
+              "description": "Basmati rice with seasonal vegetables, with raita.",
+              "price_cents": 1399,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "ac21872f-0871-4716-8831-cb0f0ddcb754",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "7c36aba7-b717-45d2-8dad-ba77482cffe7",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "d9800d80-b8b4-49f9-b1ef-e75beca6b558",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "a99706cd-0918-4cee-9edf-9464d6bfc453",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "54b31a3c-88ac-432d-9e56-054acd21f45d",
+          "name": "Breads",
+          "description": "",
+          "items": [
+            {
+              "id": "19616a87-01ed-4ad7-8547-8d24f1471f69",
+              "name": "Garlic Naan",
+              "description": "Tandoor flatbread with garlic and butter.",
+              "price_cents": 399,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": []
+            },
+            {
+              "id": "f15cfbc2-d17b-459a-90a2-80b08d7f380e",
+              "name": "Tandoori Roti",
+              "description": "Whole wheat flatbread.",
+              "price_cents": 299,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "vegan"],
+              "allergens": ["wheat"],
+              "modifier_groups": []
+            }
+          ]
+        },
+        {
+          "id": "f5456d30-0e76-46f4-9e06-fae4c446c2e3",
+          "name": "Drinks",
+          "description": "",
+          "items": [
+            {
+              "id": "4bde4d78-22c7-44d5-bbe4-896ceee7d8fe",
+              "name": "Mango Lassi",
+              "description": "Yogurt blended with mango.",
+              "price_cents": 499,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": []
+            },
+            {
+              "id": "c24eba9c-b54c-443f-891a-85a1cbe07195",
+              "name": "Masala Chai",
+              "description": "Black tea with milk and spices.",
+              "price_cents": 299,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": []
+            }
+          ]
+        }
+      ]
+    },
+    "soldOut": []
+  },
+  {
+    "restaurant": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "slug": "maple-cafe",
+      "name": "Maple Cafe",
+      "description": "Neighborhood coffee, breakfast sandwiches and fresh bakes.",
+      "cuisine": "Cafe",
+      "phone": "+1 508-555-0102",
+      "address": "2 Demo Street, Shrewsbury, MA",
+      "timezone": "America/New_York",
+      "orderingPaused": false,
+      "pickupMinutes": 25,
+      "hours": [
+        {
+          "weekday": 0,
+          "opens_at": "07:00",
+          "closes_at": "15:00"
+        },
+        {
+          "weekday": 1,
+          "opens_at": "07:00",
+          "closes_at": "15:00"
+        },
+        {
+          "weekday": 2,
+          "opens_at": "07:00",
+          "closes_at": "15:00"
+        },
+        {
+          "weekday": 3,
+          "opens_at": "07:00",
+          "closes_at": "15:00"
+        },
+        {
+          "weekday": 4,
+          "opens_at": "07:00",
+          "closes_at": "15:00"
+        },
+        {
+          "weekday": 5,
+          "opens_at": "07:00",
+          "closes_at": "15:00"
+        },
+        {
+          "weekday": 6,
+          "opens_at": "07:00",
+          "closes_at": "15:00"
+        }
+      ],
+      "specialHours": [],
+      "site": {
+        "style": "coastal",
+        "primaryColor": "#f5d565",
+        "accentColor": "#2f5d50",
+        "coverUrl": null,
+        "ownerPhotoUrl": null,
+        "headline": "",
+        "story": "",
+        "storyBy": "",
+        "announcement": "",
+        "offersCatering": false,
+        "faqs": []
+      }
+    },
+    "version": 1,
+    "menu": {
+      "currency": "USD",
+      "categories": [
+        {
+          "id": "da5d07e9-0998-4733-af44-3acbbe4f649b",
+          "name": "Coffee & Tea",
+          "description": "",
+          "items": [
+            {
+              "id": "6ccbb4aa-3be7-473a-8375-84b12c72c640",
+              "name": "Drip Coffee",
+              "description": "Medium roast, brewed all day.",
+              "price_cents": 295,
+              "photo_url": null,
+              "dietary_tags": ["vegan", "vegetarian", "gluten_free"],
+              "allergens": [],
+              "modifier_groups": [
+                {
+                  "id": "028e742e-1d84-4371-a06c-b9d4776a5527",
+                  "name": "Size",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "44bc73df-f92f-42be-87c3-061f1d4b0af2",
+                      "name": "Small",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "0e2249c2-e958-4848-bb5f-786521090ba6",
+                      "name": "Large",
+                      "price_cents": 75
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "efab18b1-8cb7-4e92-866f-8c03ee2b4787",
+              "name": "Latte",
+              "description": "Double espresso with steamed milk.",
+              "price_cents": 475,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "028e742e-1d84-4371-a06c-b9d4776a5527",
+                  "name": "Size",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "44bc73df-f92f-42be-87c3-061f1d4b0af2",
+                      "name": "Small",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "0e2249c2-e958-4848-bb5f-786521090ba6",
+                      "name": "Large",
+                      "price_cents": 75
+                    }
+                  ]
+                },
+                {
+                  "id": "535fc11b-ca3c-4335-a164-81836a776f36",
+                  "name": "Milk",
+                  "min_select": 0,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "39894084-f95f-4a0d-a1d1-018de855e961",
+                      "name": "Oat milk",
+                      "price_cents": 80
+                    },
+                    {
+                      "id": "bf0cf725-d903-4fe6-b798-24505211c7e4",
+                      "name": "Almond milk",
+                      "price_cents": 80
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "580deda2-6fc9-4e16-bfb2-30a3a1c0a8f4",
+              "name": "Maple Cold Brew",
+              "description": "Slow-steeped, lightly sweetened with maple.",
+              "price_cents": 495,
+              "photo_url": null,
+              "dietary_tags": ["vegan", "vegetarian", "gluten_free"],
+              "allergens": [],
+              "modifier_groups": [
+                {
+                  "id": "028e742e-1d84-4371-a06c-b9d4776a5527",
+                  "name": "Size",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "44bc73df-f92f-42be-87c3-061f1d4b0af2",
+                      "name": "Small",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "0e2249c2-e958-4848-bb5f-786521090ba6",
+                      "name": "Large",
+                      "price_cents": 75
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "42617061-b87c-45f8-8c15-4ddeee0d9081",
+          "name": "Breakfast",
+          "description": "",
+          "items": [
+            {
+              "id": "51760a62-1a17-4615-bef3-9109f291f994",
+              "name": "Egg & Cheese Sandwich",
+              "description": "Fried egg and cheddar on your choice of bread.",
+              "price_cents": 695,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["egg", "milk", "wheat"],
+              "modifier_groups": [
+                {
+                  "id": "e424e064-f1ac-4382-8fb8-91da7dad5df5",
+                  "name": "Bread",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "43bb7fd6-7453-48e6-8c86-34fc565f5586",
+                      "name": "English muffin",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "867159c3-3362-41ce-b82f-dec059d7f22e",
+                      "name": "Bagel",
+                      "price_cents": 50
+                    },
+                    {
+                      "id": "7963e4e9-5f3f-449e-b47c-8f98a81e3ad0",
+                      "name": "Croissant",
+                      "price_cents": 125
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "d6c7afff-bce3-481d-99e2-4015cc7ac8e5",
+              "name": "Avocado Toast",
+              "description": "Sourdough, avocado, lemon and chili flakes.",
+              "price_cents": 895,
+              "photo_url": null,
+              "dietary_tags": ["vegan", "vegetarian"],
+              "allergens": ["wheat"],
+              "modifier_groups": []
+            }
+          ]
+        },
+        {
+          "id": "f4727dee-682c-404f-a465-8e539ee28d8e",
+          "name": "Bakes",
+          "description": "",
+          "items": [
+            {
+              "id": "7f50c467-708a-4c9d-85ba-e2b7d7435c7f",
+              "name": "Blueberry Muffin",
+              "description": "Baked every morning.",
+              "price_cents": 375,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["egg", "milk", "wheat"],
+              "modifier_groups": []
+            },
+            {
+              "id": "2f08919f-2324-4864-b261-694141fcd49f",
+              "name": "Maple Pecan Scone",
+              "description": "Buttery scone with a maple glaze.",
+              "price_cents": 395,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian"],
+              "allergens": null,
+              "modifier_groups": []
+            }
+          ]
+        }
+      ]
+    },
+    "soldOut": []
+  },
+  {
+    "restaurant": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "slug": "marigold-house",
+      "name": "Marigold House",
+      "description": "North Indian home cooking in Westborough.",
+      "cuisine": "Indian",
+      "phone": "+1 508-555-0103",
+      "address": "11 Demo Street, Westborough, MA",
+      "timezone": "America/New_York",
+      "orderingPaused": false,
+      "pickupMinutes": 25,
+      "hours": [
+        {
+          "weekday": 0,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 0,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 2,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 2,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 3,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 3,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 4,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 4,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 5,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 5,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        },
+        {
+          "weekday": 6,
+          "opens_at": "11:30",
+          "closes_at": "14:30"
+        },
+        {
+          "weekday": 6,
+          "opens_at": "17:00",
+          "closes_at": "21:30"
+        }
+      ],
+      "specialHours": [],
+      "site": {
+        "style": "bohemian",
+        "primaryColor": "#4a1242",
+        "accentColor": "#ffb52b",
+        "coverUrl": "/site-art/demo/marigold-hero.jpg",
+        "ownerPhotoUrl": null,
+        "headline": "Leela's been at the stove since six. Come hungry.",
+        "story": "If you leave with an empty box, you ordered wrong. Ask me next time.",
+        "storyBy": "Leela Auntie, who grinds the spices herself every morning",
+        "announcement": "",
+        "offersCatering": true,
+        "faqs": [
+          {
+            "question": "Is the meat halal?",
+            "answer": "Yes, all of it."
+          },
+          {
+            "question": "How spicy is it?",
+            "answer": "You pick mild, medium or hot on every curry and biryani."
+          }
+        ]
+      }
+    },
+    "version": 1,
+    "menu": {
+      "currency": "USD",
+      "categories": [
+        {
+          "id": "9f3e3776-8424-4bf9-94f2-3b91499d3aa3",
+          "name": "Curries",
+          "description": "",
+          "items": [
+            {
+              "id": "64d8d18a-c097-4bb4-85ba-a561ad1e6b97",
+              "name": "Butter Chicken",
+              "description": "Tandoor chicken in creamy tomato sauce.",
+              "price_cents": 1699,
+              "photo_url": "/site-art/demo/sq-butter-chicken.jpg",
+              "dietary_tags": ["halal", "gluten_free"],
+              "allergens": ["milk", "tree_nuts"],
+              "modifier_groups": [
+                {
+                  "id": "369d61cf-4c97-42f9-8936-7c2b6ae4878c",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6a994145-18f8-47aa-bf6f-75a2b8b9c2a1",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "1576cee4-9df2-4bcf-9172-f7a88c68ea67",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "f7fcbce8-52ab-4f85-8294-d477e3b41774",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "87f8859d-06cf-483d-b719-ac49b53b8058",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "d16c0a43-51f5-45a5-93e4-41f705c9b61a",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "25dcb70d-bc94-4879-9c3a-45ab7fb5db28",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "ed6664b1-0650-4cce-927d-5e5a32640e60",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "828a9f09-e21b-4ca5-974e-889d0e97270c",
+              "name": "Palak Paneer",
+              "description": "Paneer in smooth spinach.",
+              "price_cents": 1499,
+              "photo_url": "/site-art/demo/sq-palak-paneer.jpg",
+              "dietary_tags": ["vegetarian", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "369d61cf-4c97-42f9-8936-7c2b6ae4878c",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6a994145-18f8-47aa-bf6f-75a2b8b9c2a1",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "1576cee4-9df2-4bcf-9172-f7a88c68ea67",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "f7fcbce8-52ab-4f85-8294-d477e3b41774",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "87f8859d-06cf-483d-b719-ac49b53b8058",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "d16c0a43-51f5-45a5-93e4-41f705c9b61a",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "25dcb70d-bc94-4879-9c3a-45ab7fb5db28",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "ed6664b1-0650-4cce-927d-5e5a32640e60",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "98fe8fe9-919f-4d02-b45b-2117fa517f32",
+              "name": "House Thali",
+              "description": "Five curries, rice and roti.",
+              "price_cents": 2200,
+              "photo_url": "/site-art/demo/sq-thali.jpg",
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": [
+                {
+                  "id": "369d61cf-4c97-42f9-8936-7c2b6ae4878c",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6a994145-18f8-47aa-bf6f-75a2b8b9c2a1",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "1576cee4-9df2-4bcf-9172-f7a88c68ea67",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "f7fcbce8-52ab-4f85-8294-d477e3b41774",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "87f8859d-06cf-483d-b719-ac49b53b8058",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "d16c0a43-51f5-45a5-93e4-41f705c9b61a",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "25dcb70d-bc94-4879-9c3a-45ab7fb5db28",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "ed6664b1-0650-4cce-927d-5e5a32640e60",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "afce1045-8801-4805-813a-1466191aa556",
+              "name": "Goat Curry",
+              "description": "Bone-in goat with whole spices.",
+              "price_cents": 1899,
+              "photo_url": null,
+              "dietary_tags": ["halal"],
+              "allergens": null,
+              "modifier_groups": [
+                {
+                  "id": "369d61cf-4c97-42f9-8936-7c2b6ae4878c",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6a994145-18f8-47aa-bf6f-75a2b8b9c2a1",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "1576cee4-9df2-4bcf-9172-f7a88c68ea67",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "f7fcbce8-52ab-4f85-8294-d477e3b41774",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "87f8859d-06cf-483d-b719-ac49b53b8058",
+                  "name": "Extras",
+                  "min_select": 0,
+                  "max_select": 3,
+                  "options": [
+                    {
+                      "id": "d16c0a43-51f5-45a5-93e4-41f705c9b61a",
+                      "name": "Basmati rice",
+                      "price_cents": 300
+                    },
+                    {
+                      "id": "25dcb70d-bc94-4879-9c3a-45ab7fb5db28",
+                      "name": "Raita",
+                      "price_cents": 250
+                    },
+                    {
+                      "id": "ed6664b1-0650-4cce-927d-5e5a32640e60",
+                      "name": "Mango chutney",
+                      "price_cents": 150
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "717e40db-fc06-42f2-9f83-eb1e20ea0689",
+          "name": "Biryani",
+          "description": "",
+          "items": [
+            {
+              "id": "2b88d4a6-1490-47a6-a2ed-69e926b31211",
+              "name": "Sunday Biryani",
+              "description": "Chicken and saffron rice, sealed and slow-cooked, with raita.",
+              "price_cents": 1700,
+              "photo_url": "/site-art/demo/sq-biryani.jpg",
+              "dietary_tags": ["halal"],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "369d61cf-4c97-42f9-8936-7c2b6ae4878c",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6a994145-18f8-47aa-bf6f-75a2b8b9c2a1",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "1576cee4-9df2-4bcf-9172-f7a88c68ea67",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "f7fcbce8-52ab-4f85-8294-d477e3b41774",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c9160132-a3b8-4b42-918e-429e08394530",
+          "name": "Starters",
+          "description": "",
+          "items": [
+            {
+              "id": "1a6b0cec-395a-436b-b143-136f461c7710",
+              "name": "Samosas",
+              "description": "Two, with mint chutney.",
+              "price_cents": 599,
+              "photo_url": "/site-art/demo/sq-samosa.jpg",
+              "dietary_tags": ["vegetarian", "vegan"],
+              "allergens": ["wheat"],
+              "modifier_groups": []
+            }
+          ]
+        },
+        {
+          "id": "8b4486ac-741a-4ccb-9d8d-4515140e3e1d",
+          "name": "Breads",
+          "description": "",
+          "items": [
+            {
+              "id": "7fd1ce52-9d4f-459b-bed5-7fe291443acb",
+              "name": "Garlic Naan",
+              "description": "From the tandoor, brushed with butter.",
+              "price_cents": 399,
+              "photo_url": "/site-art/demo/sq-garlic-naan.jpg",
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": []
+            }
+          ]
+        },
+        {
+          "id": "3941f1a1-859c-48b4-8749-fe45bb79f115",
+          "name": "Drinks",
+          "description": "",
+          "items": [
+            {
+              "id": "fe9f91a4-318e-47d8-adf3-f1060e818672",
+              "name": "Mango Lassi",
+              "description": "Yogurt, mango, a little saffron.",
+              "price_cents": 600,
+              "photo_url": "/site-art/demo/sq-mango-lassi.jpg",
+              "dietary_tags": ["vegetarian", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": []
+            }
+          ]
+        }
+      ]
+    },
+    "soldOut": ["afce1045-8801-4805-813a-1466191aa556"]
+  },
+  {
+    "restaurant": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "slug": "tamarind-cove",
+      "name": "Tamarind Cove",
+      "description": "Goan beach cooking, an hour from the ocean.",
+      "cuisine": "Goan",
+      "phone": "+1 508-555-0104",
+      "address": "12 Demo Street, Westborough, MA",
+      "timezone": "America/New_York",
+      "orderingPaused": false,
+      "pickupMinutes": 30,
+      "hours": [
+        {
+          "weekday": 0,
+          "opens_at": "12:00",
+          "closes_at": "21:00"
+        },
+        {
+          "weekday": 1,
+          "opens_at": "12:00",
+          "closes_at": "21:00"
+        },
+        {
+          "weekday": 3,
+          "opens_at": "12:00",
+          "closes_at": "21:00"
+        },
+        {
+          "weekday": 4,
+          "opens_at": "12:00",
+          "closes_at": "21:00"
+        },
+        {
+          "weekday": 5,
+          "opens_at": "12:00",
+          "closes_at": "21:00"
+        },
+        {
+          "weekday": 6,
+          "opens_at": "12:00",
+          "closes_at": "21:00"
+        }
+      ],
+      "specialHours": [],
+      "site": {
+        "style": "coastal",
+        "primaryColor": "#06303f",
+        "accentColor": "#ff6b57",
+        "coverUrl": "/site-art/demo/cove-hero.jpg",
+        "ownerPhotoUrl": null,
+        "headline": "",
+        "story": "My grandmother cooked ten steps from the sea in Goa. I cook her recipes a mile from Route 9. Come eat.",
+        "storyBy": "Meera",
+        "announcement": "",
+        "offersCatering": false,
+        "faqs": []
+      }
+    },
+    "version": 1,
+    "menu": {
+      "currency": "USD",
+      "categories": [
+        {
+          "id": "14c02c53-fa89-47c2-9d72-d275979ad9e7",
+          "name": "Mains",
+          "description": "",
+          "items": [
+            {
+              "id": "ee8714c8-9f09-4772-8ff2-4b78d900de0a",
+              "name": "Grilled Mackerel",
+              "description": "Whole fish on a banana leaf with lemon.",
+              "price_cents": 2100,
+              "photo_url": "/site-art/demo/sq-grilled-fish.jpg",
+              "dietary_tags": ["gluten_free", "dairy_free"],
+              "allergens": ["fish"],
+              "modifier_groups": []
+            },
+            {
+              "id": "5645ab55-b0dc-4461-9d82-aaf22d537007",
+              "name": "Prawn Curry",
+              "description": "Coconut, tamarind and curry leaves.",
+              "price_cents": 1850,
+              "photo_url": "/site-art/demo/sq-prawn-curry.jpg",
+              "dietary_tags": ["gluten_free", "dairy_free"],
+              "allergens": ["shellfish"],
+              "modifier_groups": [
+                {
+                  "id": "1a2d58d4-d688-45e6-a848-1ec5b8ed337f",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "701f0239-5e97-4c83-9af6-ec2e12c68e27",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "41b771c1-f0e8-46eb-b7c0-aab55a1945bc",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "7c50f443-9f1f-41c0-bc00-12b539f8f1c8",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0b90b6d6-a031-49c4-9d2a-93e911c461e8",
+              "name": "Chicken Biryani",
+              "description": "Layered basmati rice and chicken.",
+              "price_cents": 1750,
+              "photo_url": "/site-art/demo/sq-biryani.jpg",
+              "dietary_tags": [],
+              "allergens": ["milk"],
+              "modifier_groups": [
+                {
+                  "id": "1a2d58d4-d688-45e6-a848-1ec5b8ed337f",
+                  "name": "Spice level",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "701f0239-5e97-4c83-9af6-ec2e12c68e27",
+                      "name": "Mild",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "41b771c1-f0e8-46eb-b7c0-aab55a1945bc",
+                      "name": "Medium",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "7c50f443-9f1f-41c0-bc00-12b539f8f1c8",
+                      "name": "Hot",
+                      "price_cents": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "68ec5f12-3365-4f76-a1ca-04307ec2b3a2",
+          "name": "Breads",
+          "description": "",
+          "items": [
+            {
+              "id": "cc7260bb-c5ae-4a13-b2c4-a348e0698895",
+              "name": "Garlic Naan",
+              "description": "Hot, soft, made for the curry.",
+              "price_cents": 399,
+              "photo_url": "/site-art/demo/sq-garlic-naan.jpg",
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": []
+            }
+          ]
+        },
+        {
+          "id": "bf08dc0a-4bd7-47c7-8ec8-828b37b86096",
+          "name": "Drinks",
+          "description": "",
+          "items": [
+            {
+              "id": "4aa29256-5441-4758-8785-9851c909021a",
+              "name": "Mango Lassi",
+              "description": "Yogurt blended with mango.",
+              "price_cents": 550,
+              "photo_url": "/site-art/demo/sq-mango-lassi.jpg",
+              "dietary_tags": ["vegetarian", "gluten_free"],
+              "allergens": ["milk"],
+              "modifier_groups": []
+            },
+            {
+              "id": "62fa3311-a633-4198-93db-708c14eeaf87",
+              "name": "Kokum Cooler",
+              "description": "Sour, salty and pink.",
+              "price_cents": 600,
+              "photo_url": null,
+              "dietary_tags": ["vegan", "vegetarian", "gluten_free"],
+              "allergens": [],
+              "modifier_groups": []
+            }
+          ]
+        }
+      ]
+    },
+    "soldOut": []
+  },
+  {
+    "restaurant": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "slug": "night-dough",
+      "name": "Night Dough",
+      "description": "Blistered pizza until one in the morning.",
+      "cuisine": "Pizza",
+      "phone": "+1 508-555-0105",
+      "address": "13 Demo Street, Shrewsbury, MA",
+      "timezone": "America/New_York",
+      "orderingPaused": false,
+      "pickupMinutes": 18,
+      "hours": [
+        {
+          "weekday": 0,
+          "opens_at": "17:00",
+          "closes_at": "01:00"
+        },
+        {
+          "weekday": 1,
+          "opens_at": "17:00",
+          "closes_at": "01:00"
+        },
+        {
+          "weekday": 2,
+          "opens_at": "17:00",
+          "closes_at": "01:00"
+        },
+        {
+          "weekday": 3,
+          "opens_at": "17:00",
+          "closes_at": "01:00"
+        },
+        {
+          "weekday": 4,
+          "opens_at": "17:00",
+          "closes_at": "01:00"
+        },
+        {
+          "weekday": 5,
+          "opens_at": "17:00",
+          "closes_at": "01:00"
+        },
+        {
+          "weekday": 6,
+          "opens_at": "17:00",
+          "closes_at": "01:00"
+        }
+      ],
+      "specialHours": [],
+      "site": {
+        "style": "bold",
+        "primaryColor": "#ff4326",
+        "accentColor": "#d4ff3a",
+        "coverUrl": "/site-art/demo/dough-hero.jpg",
+        "ownerPhotoUrl": null,
+        "headline": "",
+        "story": "My wife says the hot honey is too much. My wife is wrong.",
+        "storyBy": "Dom, owner, still in the kitchen",
+        "announcement": "$4 slices at the window till we run out",
+        "offersCatering": false,
+        "faqs": []
+      }
+    },
+    "version": 1,
+    "menu": {
+      "currency": "USD",
+      "categories": [
+        {
+          "id": "1b55b126-1f2a-4b22-b4ad-0bbb328172f9",
+          "name": "Pizza",
+          "description": "",
+          "items": [
+            {
+              "id": "8cd23923-3e51-4683-89c8-a9663436a3f9",
+              "name": "Hot Honey Pepperoni",
+              "description": "Pepperoni, mozzarella, basil, a lot of honey.",
+              "price_cents": 2000,
+              "photo_url": "/site-art/demo/sq-pepperoni.jpg",
+              "dietary_tags": [],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": [
+                {
+                  "id": "03a3cd3c-2713-42e3-97e7-f7e0bbe13e34",
+                  "name": "Pizza size",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6b4e374c-d69d-4d77-bd46-a54433fba413",
+                      "name": "12 inch",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "29d2acda-0a80-4864-a6b9-7c3d64342345",
+                      "name": "16 inch",
+                      "price_cents": 600
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "b087e458-acce-4a58-8e6a-329884fe70d3",
+              "name": "The Marg",
+              "description": "Basil, mozzarella, no speeches.",
+              "price_cents": 1600,
+              "photo_url": "/site-art/demo/sq-margherita.jpg",
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": [
+                {
+                  "id": "03a3cd3c-2713-42e3-97e7-f7e0bbe13e34",
+                  "name": "Pizza size",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6b4e374c-d69d-4d77-bd46-a54433fba413",
+                      "name": "12 inch",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "29d2acda-0a80-4864-a6b9-7c3d64342345",
+                      "name": "16 inch",
+                      "price_cents": 600
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "f7752e05-3302-4217-be2c-6e1922864953",
+              "name": "Mushroom and Thyme",
+              "description": "White base, roasted mushrooms.",
+              "price_cents": 1900,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": [
+                {
+                  "id": "03a3cd3c-2713-42e3-97e7-f7e0bbe13e34",
+                  "name": "Pizza size",
+                  "min_select": 1,
+                  "max_select": 1,
+                  "options": [
+                    {
+                      "id": "6b4e374c-d69d-4d77-bd46-a54433fba413",
+                      "name": "12 inch",
+                      "price_cents": 0
+                    },
+                    {
+                      "id": "29d2acda-0a80-4864-a6b9-7c3d64342345",
+                      "name": "16 inch",
+                      "price_cents": 600
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a328d445-b72f-47ba-8163-8643677bd885",
+          "name": "Sides",
+          "description": "",
+          "items": [
+            {
+              "id": "21f893f0-c868-484b-9bf6-4963d132c6d1",
+              "name": "Garlic Knots",
+              "description": "Six, with something to dip them in.",
+              "price_cents": 700,
+              "photo_url": null,
+              "dietary_tags": ["vegetarian"],
+              "allergens": ["milk", "wheat"],
+              "modifier_groups": []
+            }
+          ]
+        }
+      ]
+    },
+    "soldOut": []
+  }
+]

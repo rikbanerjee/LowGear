@@ -11,6 +11,13 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/caveat": "^6.0.0",
+    "@fontsource/hind": "^6.0.0",
+    "@fontsource/outfit": "^6.0.0",
+    "@fontsource/shrikhand": "^6.0.0",
+    "@fontsource/sora": "^6.0.0",
+    "@fontsource/unbounded": "^6.0.0",
+    "@fontsource/yatra-one": "^6.0.0",
     "@lowgear/db": "workspace:*",
     "@lowgear/ordering": "workspace:*",
     "@lowgear/ui": "workspace:*",

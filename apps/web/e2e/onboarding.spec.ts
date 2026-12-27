@@ -73,12 +73,38 @@ test("an owner signs up and sets up a restaurant", async ({ page, browser }) => 
   await page.getByLabel("Monday closes", { exact: true }).fill("14:00");
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "Pick your color" })).toBeVisible();
-  await page.getByRole("button", { name: "Basil" }).click();
+  // The preview follows each choice before anything is saved.
+  await expect(page.getByRole("heading", { name: "Pick your look" })).toBeVisible();
+  const preview = page.frameLocator("iframe");
+  await expect(preview.getByText("Sample dishes, until your menu is in")).toBeVisible();
+  await expect(preview.getByText("Butter Chicken")).toBeVisible();
+  await page.getByRole("button", { name: /^Testaurant.*Bold/ }).click();
+  await expect(preview.getByText("Hot Honey Pepperoni")).toBeVisible();
+  await page.getByRole("button", { name: "Electric" }).click();
+  await expect(preview.locator(".site")).toHaveAttribute("style", /--ground:\s*#5b3df5/);
   await page.getByRole("button", { name: "Finish" }).click();
 
   await expect(page.getByRole("heading", { name: `Testaurant ${id}` })).toBeVisible();
+  await expect(page.getByText("Not finished")).toHaveCount(1);
+
+  await page.getByRole("link", { name: "Edit home page words" }).click();
+  await page.getByLabel("Headline").fill("Come hungry, leave slower");
+  await page.getByLabel("In your own words").fill("My uncle's recipes.\nMy aunt's temper.");
+  await page.getByLabel("Usual pickup time, in minutes").fill("35");
+  await page.getByLabel("Question 1").fill("Do you do lunch?");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Every question needs an answer")).toBeVisible();
+  await expect(page.getByLabel("Headline")).toHaveValue("Come hungry, leave slower");
+  await page.getByLabel("Answer 1").fill("Every day but Tuesday.");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: `Testaurant ${id}` })).toBeVisible();
   await expect(page.getByText("Not finished")).toHaveCount(0);
+
+  await page.goto(`${ROOT}/preview/${slug}`);
+  await expect(page.getByText("Come hungry, leave slower")).toBeVisible();
+  await expect(page.getByText("My uncle's recipes. My aunt's temper.")).toBeVisible();
+  await expect(page.locator(".site")).toHaveAttribute("style", /--ground:\s*#5b3df5/);
+  await page.goto(`${ROOT}/admin/r/${slug}`);
 
   // It was really saved.
   await page.getByRole("link", { name: "Edit opening hours" }).click();
@@ -96,6 +122,7 @@ test("an owner signs up and sets up a restaurant", async ({ page, browser }) => 
   for (const path of [slug, `${slug}/details`, "saffron-lane"]) {
     expect((await other.goto(`${ROOT}/admin/r/${path}`))?.status()).toBe(404);
   }
+  expect((await other.goto(`${ROOT}/preview/${slug}`))?.status()).toBe(404);
 
   // Sign out ends the session, and the email link can't be used twice.
   await page.getByRole("button", { name: "Sign out" }).click();

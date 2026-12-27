@@ -7,10 +7,15 @@
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "demo:data": "tsx scripts/demo-data.ts && prettier --write src/demo-data.json"
   },
   "dependencies": {
     "@lowgear/ordering": "workspace:*",
-    "@supabase/supabase-js": "^2.121.0"
+    "@supabase/supabase-js": "^2.121.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
   }
 }

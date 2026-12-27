@@ -11,9 +11,10 @@ pnpm install
 pnpm dev
 ```
 
-- http://saffron-lane.localhost:3000 and http://maple-cafe.localhost:3000: two demo restaurants
+- http://marigold-house.localhost:3000, http://tamarind-cove.localhost:3000 and http://night-dough.localhost:3000: the three site styles
+- http://saffron-lane.localhost:3000 and http://maple-cafe.localhost:3000: restaurants that have no photos yet
 - http://localhost:3000: platform home
-- Safari may not open `*.localhost`; use http://localhost:3000/s/saffron-lane instead
+- Safari may not open `*.localhost`; use http://localhost:3000/s/marigold-house instead
 
 With no Supabase settings the app uses built-in demo data. To use the real database (needs Docker):
 
@@ -28,12 +29,12 @@ Then sign in at http://localhost:3000/admin. Sign-in emails aren't really sent; 
 
 `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm e2e` (add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to include sign-up) · `pnpm db:test`
 
-After a migration, run `pnpm db:types`. CI fails if the types are out of date.
+After a migration, run `pnpm db:types`. CI fails if the types are out of date. After changing `seed.sql`, run `pnpm demo:data` with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` set.
 
 ## Layout
 
 - `apps/web`: Next.js app (restaurant sites, admin, APIs)
 - `packages/db`: database client, types and queries
-- `packages/ordering`: published menu format, money and order status rules
-- `packages/ui`: restaurant theming
+- `packages/ordering`: published menu format, cart, opening hours, money and order status rules
+- `packages/ui`: site styles and colors
 - `supabase`: migrations, seed data and access tests

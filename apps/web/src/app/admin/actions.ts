@@ -1,10 +1,12 @@
 "use server";
 
+import { faqSchema } from "@lowgear/db";
 import { findOverlap, hoursPeriodSchema, WEEKDAYS } from "@lowgear/ordering";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRestaurant, requireUser } from "@/lib/admin";
+import { lookSchema } from "@/lib/look";
 import { isValidSlug } from "@/lib/tenant";
 import { TIMEZONES } from "@/lib/timezones";
 
@@ -116,11 +118,62 @@ export async function saveHours(
 export async function saveLook(slug: string, _prev: FormState, form: FormData): Promise<FormState> {
   const restaurant = await requireRestaurant(slug);
   if (!restaurant.canEdit) return { error: NOT_ALLOWED };
-  const color = text(form, "primary_color");
-  if (!/^#[0-9a-f]{6}$/i.test(color)) return { error: "Pick a color." };
+  const look = lookSchema.safeParse({
+    style: text(form, "style"),
+    primary_color: text(form, "primary_color"),
+    accent_color: text(form, "accent_color"),
+  });
+  if (!look.success) return { error: "Pick a style and two colors." };
   const { error } = await restaurant.client
     .from("branding")
-    .upsert({ restaurant_id: restaurant.id, primary_color: color });
+    .upsert({ restaurant_id: restaurant.id, ...look.data });
   if (error) return { error: FAILED };
+  finish(form, slug);
+}
+
+export async function saveWords(
+  slug: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const restaurant = await requireRestaurant(slug);
+  if (!restaurant.canEdit) return { error: NOT_ALLOWED };
+  const faqs = [0, 1, 2]
+    .map((i) => ({ question: text(form, `question_${i}`), answer: text(form, `answer_${i}`) }))
+    .filter((f) => f.question || f.answer);
+  if (faqs.some((f) => !f.question || !f.answer)) {
+    return { error: "Every question needs an answer, and every answer a question." };
+  }
+  const minutes = z.coerce.number().int().min(5).max(180).safeParse(text(form, "pickup_minutes"));
+  if (!minutes.success) return { error: "Pickup time must be between 5 and 180 minutes." };
+  const words = z
+    .object({
+      headline: z.string().max(80, "Keep the headline under 80 characters."),
+      story: z.string().max(280, "Keep your words under 280 characters."),
+      story_by: z.string().max(80, "Keep the name under 80 characters."),
+      announcement: z.string().max(90, "Keep the shout-out under 90 characters."),
+      faqs: z.array(faqSchema),
+    })
+    .safeParse({
+      headline: text(form, "headline"),
+      // Browsers send line breaks as two characters, which would count against the limit.
+      story: text(form, "story").replace(/\s+/g, " "),
+      story_by: text(form, "story_by"),
+      announcement: text(form, "announcement"),
+      faqs,
+    });
+  if (!words.success) return { error: words.error.issues[0]?.message ?? FAILED };
+  const [site, pickup] = await Promise.all([
+    restaurant.client.from("branding").upsert({
+      restaurant_id: restaurant.id,
+      ...words.data,
+      offers_catering: form.get("offers_catering") === "on",
+    }),
+    restaurant.client
+      .from("restaurants")
+      .update({ pickup_minutes: minutes.data })
+      .eq("id", restaurant.id),
+  ]);
+  if (site.error || pickup.error) return { error: FAILED };
   finish(form, slug);
 }

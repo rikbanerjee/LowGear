@@ -172,7 +172,7 @@ lowgear/
     ordering/               # cart pricing, validation (Zod), order state machine
     ordering-tools/         # shared tools for chat assistant + MCP/agent API
     copilot/                # owner copilot engine + channel adapters (web, SMS)
-    ui/                     # shadcn components + RestaurantTheme
+    ui/                     # site styles, palettes and readable-color rules
   supabase/
     migrations/             # schema + RLS policies
     tests/                  # pgTAP policy tests
@@ -188,7 +188,7 @@ lowgear/
 |---|---|
 | `restaurants` | id, slug, name, description, cuisine, phone, address, lat/lng, timezone, status, ordering_paused, pause_reason, pay_at_pickup_enabled, agent_ordering_enabled |
 | `restaurant_members` | restaurant_id, user_id, role (`owner`/`manager`/`staff`) |
-| `branding` | restaurant_id, logo_url, cover_url, primary_color, accent_color, font |
+| `branding` | restaurant_id, logo_url, cover_url, style (bohemian/coastal/bold), primary_color, accent_color, headline, story, story_by, announcement, offers_catering, owner_photo_url, faqs |
 | `opening_hours` / `special_hours` | restaurant_id, weekday or date, opens_at, closes_at |
 | `menu_categories` | id, restaurant_id, name, position, is_active |
 | `menu_items` | id, restaurant_id, category_id, name, description, price_cents, photo_url, dietary_tags[], allergens[], is_available, online_remaining (null = not counted), online_daily_portions, position |
@@ -228,7 +228,7 @@ Staff sign-up → create restaurant wizard (name/slug → address, hours → log
 **Exit:** a real restaurant goes from zero to a published menu in under 15 minutes without help; aim for five.
 
 ### Phase 2 — Personalized website (M) · MVP 1
-Subdomain routing, branded theme, home (hours, open now, map, call), menu (categories, search, dietary filters), item detail, JSON-LD, OG images, sitemap.
+Subdomain routing, **three site styles (Bohemian, Coastal, Bold)** that differ in layout, fonts, artwork and tone, not just color, plus the owner's own headline and story; home (hours, open now, map, call), menu (categories, search, dietary filters), item detail, JSON-LD, OG images, sitemap.
 **Exit:** Lighthouse mobile ≥ 90; menu indexable; looks like *their* brand.
 
 ### Phase 3 — Ordering & order board (L) · MVP 1

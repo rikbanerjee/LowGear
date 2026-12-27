@@ -22,12 +22,18 @@ MVP scope: **(1)** personalized website with ordering and card payment, **(2)** 
 - Done: M0-1 to M0-5, M0-7, M1-1 to M1-6.
 - Done apart from the notes: M2-1 (email link sign-in works; Google is built but off and untested until keys exist), M2-2 (logo and cover come with uploads in M2-5).
 - Partly done: M1-7 (two tenants with full menus, modifiers and hours; photos wait for upload in M2-5).
-- Next: M2-3 menu manager and M2-4 modifiers, then M2-10 menu import.
+- Next: M2-3 menu manager and M2-4 modifiers, then M2-10 menu import, then M2-5 photo upload.
 - Decisions made in M1:
   - Customers belong to one restaurant, so no restaurant can see where else someone orders.
   - Sold-out is live and separate from publishing; staff can flip it but can't change prices.
   - Allergens can be "not stated", which is different from "none". Never show it as allergen free.
   - Orders have a `tax_cents` field. How each restaurant's tax rate is set is still to be decided before M4-4.
+- Done 2026-12-26, moved ahead of the rest of M2 because Rik approved the designs: M3-1, M3-2, M3-4, M3-7, and the cart half of M4-1.
+  - Three styles: Bohemian (Marigold House), Coastal (Tamarind Cove), Bold (Night Dough). Owners pick one in admin with a live preview (part of M2-6), choose colors, and write their own headline, story, shout-out and questions.
+  - Text colors are worked out from the background, so any two colors an owner picks stay readable.
+  - Partly done: M3-3 (search and dietary filters left), M2-6 (the preview shows the published menu, not the draft).
+  - The order page says the order has not been sent and gives the phone number. Replace that with checkout in M4.
+  - The pictures in `apps/web/public/site-art/demo` are stand-ins. Real dish and owner photos come with M2-5; reviews and "Pick a time" from the designs are not built yet.
 - Added 2026-12-26: card payment (M4-14 to M4-16), missed-order alarm (M4-17), tablet check (M4-18), portion counts (M4-19).
 - Needs Rik: a hosted Supabase project (with the two email templates in `supabase/templates`, the site address in the redirect allow list, and an email provider), M0-6 (connect the repo to a Vercel account), Google sign-in keys (optional), M9-7 (A2P 10DLC registration), a Stripe account with Connect, a Twilio account for alarm calls.
 - `packages/ordering-tools` and `packages/copilot` get created with M6 and M9 rather than sitting empty.
@@ -97,7 +103,7 @@ M0 Foundations
 
 | ID | Task | Details | Done when |
 |---|---|---|---|
-| M3-1 | Theme | `RestaurantTheme` from branding → CSS variables; accessible contrast check | Two seeds look clearly different |
+| M3-1 | Theme | `siteTheme` (style + two colors) from branding → CSS variables; accessible contrast check | Two seeds look clearly different |
 | M3-2 | Home page | Hero, open-now status (timezone-aware), hours, map link, call button, "Order now" | Server-rendered, no client JS needed to read |
 | M3-3 | Menu page | Category tabs/anchors, search, dietary filters, item cards with photos | Works with JS off (browse) |
 | M3-4 | Item detail | Modifiers UI with validation, notes, quantity | Required groups enforced |
