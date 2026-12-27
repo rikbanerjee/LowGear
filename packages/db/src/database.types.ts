@@ -812,10 +812,21 @@ export type Database = {
         Args: { name: string; slug: string; timezone: string };
         Returns: string;
       };
+      draft_menu: { Args: { target: string }; Returns: Json };
       get_order_by_token: { Args: { token: string }; Returns: Json };
       publish_menu: { Args: { target: string }; Returns: number };
+      reorder_menu: { Args: { ids: string[]; target: string }; Returns: undefined };
       replace_opening_hours: { Args: { hours: Json; target: string }; Returns: undefined };
+      save_menu_item: { Args: { dish: Json; item?: string; target: string }; Returns: string };
+      save_modifier_group: {
+        Args: { choice: Json; grp?: string; target: string };
+        Returns: string;
+      };
       set_item_available: { Args: { available: boolean; target_item: string }; Returns: undefined };
+      set_modifier_available: {
+        Args: { available: boolean; target_modifier: string };
+        Returns: undefined;
+      };
       slug_taken: { Args: { candidate: string }; Returns: boolean };
       sold_out_ids: { Args: { target: string }; Returns: string[] };
     };

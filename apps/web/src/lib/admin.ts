@@ -32,7 +32,7 @@ export const requireRestaurant = cache(async (slug: string) => {
   const { data, error } = await client
     .from("restaurant_members")
     .select(
-      "role, restaurants!inner(id, slug, name, status, cuisine, description, address, phone, timezone, pickup_minutes, branding(style, primary_color, accent_color, headline, story, story_by, announcement, offers_catering, faqs), opening_hours(weekday, opens_at, closes_at))",
+      "role, restaurants!inner(id, slug, name, status, cuisine, description, address, phone, timezone, pickup_minutes, ordering_paused, menu_version, branding(style, primary_color, accent_color, headline, story, story_by, announcement, offers_catering, faqs), opening_hours(weekday, opens_at, closes_at))",
     )
     .eq("user_id", userId)
     .eq("restaurants.slug", slug)
