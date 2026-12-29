@@ -1,6 +1,6 @@
 # Restaurant MVP — Plan (web-first)
 
-Branch: `restaurant-mvp` · Status: building (M0–M1 done, M2 started) · Last updated: 2026-12-26
+Branch: `restaurant-mvp` · Status: building (M0–M1 done, most of M2 and M3) · Last updated: 2026-12-29
 
 This is the single plan for the MVP: what we're building and why. It includes the 2026-12-19 additions (menu upload, owner copilot) and the 2026-12-26 decisions (card payment in the MVP, order safety net, portion counts, new pitch). Dev tickets are in [BUILD_PLAN.md](./BUILD_PLAN.md).
 
@@ -285,7 +285,7 @@ Candidates: Mitti Chulha (Westborough), Jay Bhavani, Dean's / Dean Park Pizza (t
 ### The pitch
 > **A site that feels like your restaurant, run by text, for one low flat price. No order fees from us, for you or your guests.**
 
-Two cautions. Don't promise "by text" to a restaurant until SMS is live (M9-7); until then, say "by chat". And the first line depends on the site designs, which aren't settled yet (section 11).
+Two cautions. Don't promise "by text" to a restaurant until SMS is live (M9-7); until then, say "by chat". And the first line only holds if each restaurant's own words and photos are in.
 
 **Competition to plan around:** many local restaurants already use Toast online ordering, which is also commission-free, plus DoorDash/Uber Eats/Slice for discovery, and some have their own branded ordering app. So "no commission" alone isn't the pitch. Ours is:
 - AI chat ordering on their own site (and catering inquiries, for restaurants that cater).
@@ -297,6 +297,7 @@ Two cautions. Don't promise "by text" to a restaurant until SMS is live (M9-7); 
 The closest national competitor: an "AI platform for restaurants" sold through demos with heavy hands-on support. Pricing was checked 2026-12-26 and the local sites 2026-12-25.
 
 - **Pricing:** Flex $249/mo + 5% per order; Flat $499/mo with no restaurant fee. Guests pay another 5% on both. Month-to-month, no cancellation fee. Example: on $3,000 a month of online orders, Flex costs the restaurant $399 and its guests $150.
+- **What people say (2026-12-29):** about 4.7 out of 5 on G2, with setup and support praised most. Complaints are about price, control and orders not reaching the restaurant's Toast POS.
 - **Already here:** Mawa House (Westborough) and Mirchi Nation (Marlborough, Quincy, Brookline). Both sites use the same layout with a different logo and color.
 - **They already have AI ordering.** Mirchi Nation's site has an "Order with AI" page for Claude, ChatGPT and Muse. So ours is something every site includes, **not the headline**.
 
@@ -325,6 +326,40 @@ The closest national competitor: an "AI platform for restaurants" sold through d
 
 **Pilot pick:** a restaurant with weak or third-party-only online ordering is the easiest first pilot. A restaurant that already has an app (e.g. Mitti Chulha) gets a "works alongside what you have" pitch: chat assistant + catering + agent ordering, not a replacement.
 
+### What others charge
+Checked 2026-12-29 on comparison sites that quote each provider's published prices; recheck on the provider's own page before using a number in a pitch. Example: 100 pickup orders of $30 in a month ($3,000), card fees included.
+
+| Provider | Monthly fee | Restaurant pays | Notes |
+|---|---|---|---|
+| DoorDash's own-site ordering | $0 | about $117–129 | No commission on own-site orders |
+| Square, free plan | $0 | $129 | 3.3% + 30¢ |
+| **LowGear at $99 (example, not decided)** | $99 | $216 | Stripe's 2.9% + 30¢ |
+| Toast Starter Kit, Core pack | $219 | $339 | Includes the POS; 2-year term |
+| ChowNow Launch | $249 | $367 | Plus $119–499 setup |
+| Owner.com Flex | $249 + 5% | $516 | Guests pay another $150 |
+| Owner.com Flat | $499 | $616 | Guests pay another $150 |
+
+**So price beats Owner.com and ChowNow, but not Square or DoorDash, which are free.** Price can open the door; it can't be the reason to stay.
+
+### How a one-person company wins
+1. **Don't sell a POS.** Work next to whatever they have. Toast already runs the counter for many of them.
+2. **Do the setup ourselves.** We build the site from their paper menu before the first meeting and show it to them finished. Big companies book demos.
+3. **Be the one who picks up.** Local, reachable by text, same person every time.
+4. **Never lose an order.** The missed-order alarm is a promise others' reviews show is needed. It has to be live before the first order.
+5. **No lock-in.** Month to month, their customer list and menu exportable at any time.
+6. **Stay narrow.** Pickup restaurants in Westborough and Shrewsbury first. Ten happy ones beat a longer feature list.
+
+**First offer (proposed):** site built free, 60 days free, no card, runs beside what they use now. Ask for a testimonial and one introduction if it works.
+
+**Prove one number:** direct pickup orders per week, before and after. Without that, the pitch is only an opinion.
+
+**Biggest objections to prepare for**
+- *"I don't want another tablet."* We have no POS connection, so orders don't print from Toast. Answers: the board runs on any phone, plus the alarm call. Test a cheap receipt printer with the pilot (candidate, not planned yet).
+- *"What if you disappear?"* Payments sit in their own Stripe account, and they can export everything. Get their domain in their own name.
+- *"Square is free."* True. We win on look, setup, support and being told about every order, or we don't win that customer.
+
+**Don't depend on Toast.** In December 2026 Otter publicly accused Toast of blocking new connections, which Toast disputes. Building on a competitor's connection is a risk for a small company.
+
 ### Customer discovery (alongside the build)
 Talk to 5–10 owners before the MVP is finished. These conversations are also the pilot pipeline. Learn:
 - How they'd want to talk to the copilot (SMS, WhatsApp, web).
@@ -336,7 +371,7 @@ Talk to 5–10 owners before the MVP is finished. These conversations are also t
 1. **Pilot restaurant** — first pick, and what each candidate uses for ordering today.
 2. **Domain** for restaurant sites (`{slug}.<domain>`).
 3. **First phone channel** — SMS by default; the pilot owner's habits decide.
-4. **Site designs** — which of the design directions we build. The pitch depends on this.
+4. ~~Site designs~~ — decided 2026-12-26: Bohemian, Coastal and Bold. Designs for checkout, order status, order board, missed-order alert, menu from a photo, owner chat and sales were added 2026-12-29 and wait for Rik's OK.
 5. **Sales tax** — owners enter their own meals tax rate, with a suggested one? Needed before card payment, because the charged total has to be right.
 6. **Tips** — offer a tip at checkout?
 
@@ -348,10 +383,12 @@ Node.js LTS + pnpm · Docker + Supabase CLI · Vercel account · Resend account 
 
 ## 13. Immediate next steps
 1. Rik: pick the site designs, domain and pilot restaurant; open the Stripe and Twilio accounts; start A2P 10DLC registration; begin the owner conversations.
-2. Build: the rest of M2 (menu manager, modifiers, menu import), then M3 and M4.
+2. Build, in this order: M2-10 menu import → M2-5 photos → M4 checkout, order board and safety net → M5 alerts. The AI chat, agent ordering and owner copilot follow once real orders are flowing.
 
 ---
 
 **Sources (2026-12-19):** Owner.com: owner.com, owner.com/pricing, getsauce.com/post/owner-com-pricing-fees · WhatsApp policy: respond.io/blog/whatsapp-chatbot-policy-2026 · A2P 10DLC: getterms.io/blog/what-is-a2p-10dlc
+
+**Sources (2026-12-29):** expresso.io/blog (owner-com-pricing, toast-online-ordering, online-ordering-system-for-restaurants) · gingerserve.com/guides/chownow-pricing · menuline.ai/blog (best-online-ordering-systems, what-does-owner-com-do) · get.beyondmenu.com/blog/owner-com-alternatives-restaurants · restaurantvelocity.com/blog/owner-com-alternative-for-restaurants · bostonglobe.com (2026-12-18, Toast and Otter). Several of these sites sell competing products.
 
 **Sources (2026-12-25 and 26):** owner.com/pricing · mirchination.com and its /order-with-ai page · mawahouse.com · Stripe: docs.stripe.com/connect/direct-charges-fee-payer-behavior, docs.stripe.com/payments/place-a-hold-on-a-payment-method, stripe.com/connect/pricing, stripe.com/pricing

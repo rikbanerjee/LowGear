@@ -23,6 +23,7 @@ MVP scope: **(1)** personalized website with ordering and card payment, **(2)** 
 - Done apart from the notes: M2-1 (email link sign-in works; Google is built but off and untested until keys exist), M2-2 (logo and cover come with uploads in M2-5).
 - Partly done: M1-7 (two tenants with full menus, modifiers and hours; photos wait for upload in M2-5).
 - Next: M2-10 menu import, then M2-5 photo upload, then M4 ordering.
+- Done 2026-12-29: hosted Supabase project `lowgear` (us-east-1, free plan) has all six migrations. They were applied through Supabase's own tool, so its history uses different version numbers from the file names. Before using `supabase db push`, line them up with `supabase migration repair`.
 - Decisions made in M1:
   - Customers belong to one restaurant, so no restaurant can see where else someone orders.
   - Sold-out is live and separate from publishing; staff can flip it but can't change prices.
