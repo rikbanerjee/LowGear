@@ -6,34 +6,59 @@ const demo = (slug: string) => {
   const restaurant = findDemoRestaurant(slug);
   const published = findDemoMenu(slug);
   if (!restaurant || !published) throw new Error(slug);
-  return { restaurant, ...published };
+  return { restaurant, ordering: null, ...published };
 };
 const dinner = new Date("2026-12-30T00:00:00Z"); // Tuesday 7 PM in New York
 const monday = new Date("2026-12-28T17:00:00Z");
 
 it("offers ordering only while the restaurant is open and not paused", () => {
-  const { restaurant, menu, soldOut } = demo("marigold-house");
-  const open = siteView(restaurant, menu, soldOut, "", dinner);
+  const site = demo("marigold-house");
+  const open = siteView(site, "", dinner);
   expect([open.orderLabel, open.orderDetail]).toEqual(["Order pickup", "About 25 min"]);
-  const closed = siteView(restaurant, menu, soldOut, "", monday);
+  const closed = siteView(site, "", monday);
   expect([closed.orderLabel, closed.orderDetail]).toEqual([
     "See the menu",
     "Opens tomorrow at 11:30 AM",
   ]);
-  const paused = siteView({ ...restaurant, orderingPaused: true }, menu, soldOut, "", dinner);
+  const paused = siteView(
+    { ...site, restaurant: { ...site.restaurant, orderingPaused: true } },
+    "",
+    dinner,
+  );
   expect(paused.orderDetail).toBe("Online orders are paused");
 });
 
+it("goes by the database once there is one", () => {
+  const ordering = {
+    state: "open" as const,
+    asap: true,
+    slots: ["2026-12-30T00:30:00Z"],
+    pickup_minutes: 25,
+    tax_percent: 7,
+    paused_until: null,
+  };
+  const at = (change: object) => {
+    const v = siteView(
+      { ...demo("marigold-house"), ordering: { ...ordering, ...change } },
+      "",
+      dinner,
+    );
+    return [v.orderLabel, v.orderDetail];
+  };
+  expect(at({})).toEqual(["Order pickup", "About 25 min"]);
+  expect(at({ asap: false })).toEqual(["Order pickup", "From 7:30 PM"]);
+  expect(at({ state: "offline" })).toEqual(["See the menu", "Online orders are off right now"]);
+});
+
 it("leads with pictured dishes, never a sold-out one", () => {
-  const { restaurant, menu } = demo("marigold-house");
-  const first = menu.categories[0]?.items[0]?.id ?? "";
-  const names = siteView(restaurant, menu, new Set([first]), "").featured.map((i) => i.name);
+  const site = demo("marigold-house");
+  const first = site.menu.categories[0]?.items[0]?.id ?? "";
+  const names = siteView({ ...site, soldOut: new Set([first]) }, "").featured.map((i) => i.name);
   expect(names).toEqual(["Palak Paneer", "House Thali", "Sunday Biryani", "Samosas"]);
 });
 
 it("spreads across the menu when there are no pictures", () => {
-  const { restaurant, menu, soldOut } = demo("saffron-lane");
-  const names = siteView(restaurant, menu, soldOut, "").featured.map((i) => i.name);
+  const names = siteView(demo("saffron-lane"), "").featured.map((i) => i.name);
   expect(names).toEqual(["Vegetable Samosa", "Butter Chicken", "Chicken Biryani", "Garlic Naan"]);
 });
 

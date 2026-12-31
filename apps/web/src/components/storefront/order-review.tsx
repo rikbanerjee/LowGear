@@ -3,11 +3,12 @@
 import { formatCents } from "@lowgear/ordering";
 import Link from "next/link";
 import { useCart } from "./cart";
+import { Checkout, type CheckoutProps } from "./checkout";
 import { Stepper } from "./dish-dialog";
-import { telHref } from "./view";
 
-export function OrderReview({ base, phone }: { base: string; phone: string | null }) {
-  const { lines, subtotalCents, menu, ok, setQuantity } = useCart();
+export function OrderReview(checkout: CheckoutProps) {
+  const { base } = checkout;
+  const { lines, menu, setQuantity } = useCart();
   const menuLink = (
     <Link
       href={`${base}/menu`}
@@ -66,30 +67,8 @@ export function OrderReview({ base, phone }: { base: string; phone: string | nul
           );
         })}
       </ul>
-      <p className="mt-5 flex justify-between text-xl font-bold">
-        <span>Subtotal</span>
-        <span>{formatCents(subtotalCents, menu.currency)}</span>
-      </p>
-      <p className="text-muted">Tax is not included.</p>
       {menuLink}
-      {/* Checkout arrives with M4. Until then the page must not look like it places an order. */}
-      <div className="mt-6 rounded-site bg-extra2 p-5 text-[#170f26]">
-        <p className="text-lg font-bold">
-          {ok ? "Online checkout is coming soon" : "Some dishes need a change first"}
-        </p>
-        <p className="mt-1">
-          This order hasn&apos;t been sent to the restaurant.
-          {phone && " Call to place it, and read it from this page."}
-        </p>
-        {phone && (
-          <a
-            href={telHref(phone)}
-            className="mt-4 flex min-h-13 items-center justify-center rounded-site bg-[#170f26] px-5 font-bold text-white"
-          >
-            Call {phone}
-          </a>
-        )}
-      </div>
+      <Checkout {...checkout} />
     </>
   );
 }

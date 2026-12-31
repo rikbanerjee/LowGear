@@ -13,11 +13,7 @@ export function SiteHeader({ view }: { view: SiteView }) {
           {view.restaurant.name}
         </Link>
         <p className="font-medium">{view.status}</p>
-        <p className="w-full">
-          {view.restaurant.orderingPaused
-            ? "Online orders are paused right now. You can still look around."
-            : `Pickup takes about ${view.restaurant.pickupMinutes} minutes.`}
-        </p>
+        <p className="w-full">{view.notice}</p>
       </div>
     </header>
   );

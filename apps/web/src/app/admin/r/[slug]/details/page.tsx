@@ -6,9 +6,8 @@ export default async function DetailsPage({
   params,
   searchParams,
 }: PageProps<"/admin/r/[slug]/details">) {
-  const { slug, address, phone, timezone, cuisine, description } = await requireRestaurant(
-    (await params).slug,
-  );
+  const { slug, address, phone, timezone, tax_percent, cuisine, description } =
+    await requireRestaurant((await params).slug);
   const setup = (await searchParams).setup === "1";
   return (
     <>
@@ -16,7 +15,7 @@ export default async function DetailsPage({
       <DetailsForm
         slug={slug}
         setup={setup}
-        defaults={{ address, phone, timezone, cuisine, description }}
+        defaults={{ address, phone, timezone, tax_percent, cuisine, description }}
       />
     </>
   );

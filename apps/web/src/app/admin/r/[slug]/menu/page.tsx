@@ -102,7 +102,10 @@ export default async function MenuPage({
               <li key={d.id} className="flex items-center justify-between gap-4 py-2">
                 <DishName href={r.canEdit && !ordering ? `${here}/dish/${d.id}` : null}>
                   <span className="block font-medium break-words">{d.name}</span>
-                  <span className="block text-neutral-600">{formatCents(d.price_cents)}</span>
+                  <span className="block text-neutral-600">
+                    {formatCents(d.price_cents)}
+                    {d.portions_left !== null && `, ${d.portions_left} left`}
+                  </span>
                 </DishName>
                 {ordering ? (
                   <Mover
@@ -114,7 +117,7 @@ export default async function MenuPage({
                 ) : (
                   <LiveSwitch
                     label={`${d.name} is on sale`}
-                    on={d.is_available}
+                    on={d.is_available && d.portions_left !== 0}
                     onText="On sale"
                     offText="Sold out"
                     save={setAvailable.bind(null, r.slug, "dish", d.id)}

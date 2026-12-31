@@ -10,6 +10,7 @@ interface Details {
   address: string | null;
   phone: string | null;
   timezone: string;
+  tax_percent: number;
   cuisine: string;
   description: string;
 }
@@ -17,7 +18,7 @@ interface Details {
 export function DetailsForm({
   slug,
   setup,
-  defaults: { address, phone, timezone, cuisine, description },
+  defaults: { address, phone, timezone, tax_percent, cuisine, description },
 }: {
   slug: string;
   setup: boolean;
@@ -69,6 +70,14 @@ export function DetailsForm({
           ))}
         </select>
       </div>
+      <Field
+        label="Meals tax, in percent"
+        name="tax_percent"
+        inputMode="decimal"
+        required
+        defaultValue={value("tax_percent", String(tax_percent))}
+        hint="Added to online orders. In Massachusetts it's 6.25, or 7 in towns with the local meals tax. Use the rate on your own register."
+      />
       <Field
         label="Type of food (optional)"
         name="cuisine"

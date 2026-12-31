@@ -38,6 +38,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource/bricolage-grotesque':
+        specifier: ^6.0.3
+        version: 6.0.3
       '@fontsource/caveat':
         specifier: ^6.0.0
         version: 6.0.0
@@ -413,6 +416,9 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@fontsource/bricolage-grotesque@6.0.3':
+    resolution: {integrity: sha512-pd6IfIV7ExtQM+mgJzZRIR1WVBPLraNyxhuzbCoQ4JIHo4FO9q4aVRaEQKzM/pU3aIUWm9vfmr/p4QpUNpq8Hw==}
 
   '@fontsource/caveat@6.0.0':
     resolution: {integrity: sha512-F2+7r93mjaowUUAqIDzuvBhBnp58Tfu1HXWZVerpLK+f5qehEAUOVgeZuIqDxPvfQw2gVgDRUFsu016P8G/0zQ==}
@@ -2941,6 +2947,8 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@fontsource/bricolage-grotesque@6.0.3': {}
 
   '@fontsource/caveat@6.0.0': {}
 

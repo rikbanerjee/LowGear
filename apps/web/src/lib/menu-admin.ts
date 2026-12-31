@@ -11,7 +11,7 @@ export const loadMenu = cache(async (slug: string) => {
     client
       .from("menu_categories")
       .select(
-        "id, name, description, is_active, menu_items(id, name, description, price_cents, photo_url, dietary_tags, allergens, is_available, position, menu_item_modifier_groups(group_id, position))",
+        "id, name, description, is_active, menu_items(id, name, description, price_cents, photo_url, dietary_tags, allergens, is_available, portions_left, position, menu_item_modifier_groups(group_id, position))",
       )
       .eq("restaurant_id", id)
       .order("position")

@@ -16,7 +16,7 @@ export default async function MenuPage({ params }: PageProps<"/s/[slug]/menu">) 
   const site = await loadSite(slug);
   if (!site) notFound();
   const { menu, soldOut } = site;
-  const view = siteView(site.restaurant, menu, soldOut, await siteBase(slug));
+  const view = siteView(site, await siteBase(slug));
   return (
     <>
       <SiteHeader view={view} />

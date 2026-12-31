@@ -6,7 +6,7 @@ import { tenantFromHost } from "@/lib/tenant";
 export async function proxy(request: NextRequest) {
   const slug = tenantFromHost(request.headers.get("host"), process.env.ROOT_DOMAIN || "localhost");
   if (!slug) {
-    return /^\/(admin|login|preview)(\/|$)/.test(request.nextUrl.pathname)
+    return /^\/(admin|board|login|preview)(\/|$)/.test(request.nextUrl.pathname)
       ? refreshSession(request)
       : NextResponse.next();
   }
@@ -15,4 +15,4 @@ export async function proxy(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
-export const config = { matcher: ["/((?!_next/|site-art/|favicon.ico|icon.svg).*)"] };
+export const config = { matcher: ["/((?!_next/|site-art/|icons/|favicon.ico|icon.svg).*)"] };

@@ -1,0 +1,54 @@
+@import "@fontsource/bricolage-grotesque/latin-400.css";
+@import "@fontsource/bricolage-grotesque/latin-600.css";
+@import "@fontsource/bricolage-grotesque/latin-800.css";
+
+.board {
+  background: #1f1026;
+  color: #fff;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  /* No accidental zoom or text selection from quick taps. */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.board button:focus-visible,
+.board a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.board-late {
+  animation: board-late 1s steps(2, jump-none) infinite;
+}
+@keyframes board-late {
+  to {
+    background: #ffb3a7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-late {
+    animation: none;
+  }
+}
+
+/* A printed ticket holds one order and nothing else. */
+.ticket {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  .board {
+    display: none !important;
+  }
+  .ticket {
+    display: block;
+    max-width: 80mm;
+    color: #000;
+    font:
+      600 13pt/1.3 system-ui,
+      sans-serif;
+  }
+}

@@ -15,7 +15,13 @@ export default async function SiteLayout({ params, children }: LayoutProps<"/s/[
   const site = await loadSite(slug);
   if (!site) notFound();
   return (
-    <SiteFrame {...site} base={await siteBase(slug)}>
+    <SiteFrame
+      restaurant={site.restaurant}
+      menu={site.menu}
+      soldOut={site.soldOut}
+      paused={site.ordering ? site.ordering.state === "paused" : site.restaurant.orderingPaused}
+      base={await siteBase(slug)}
+    >
       {children}
     </SiteFrame>
   );

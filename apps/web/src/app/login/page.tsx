@@ -10,7 +10,7 @@ const PROBLEMS: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { problem } = await searchParams;
+  const { problem, next } = await searchParams;
   const message = typeof problem === "string" ? PROBLEMS[problem] : undefined;
   return (
     <main className="mx-auto max-w-md px-6 py-16">
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         New here? Use the same form and we&apos;ll set up your account.
       </p>
       {message && <p className="mb-6 rounded-lg bg-amber-50 p-4 text-amber-950">{message}</p>}
-      <LoginForm />
+      <LoginForm next={typeof next === "string" ? next : ""} />
       {process.env.GOOGLE_SIGN_IN === "1" && (
         <form action={signInWithGoogle} className="mt-6">
           <button className="min-h-11 rounded-lg border border-neutral-300 px-5 font-medium hover:bg-neutral-50">

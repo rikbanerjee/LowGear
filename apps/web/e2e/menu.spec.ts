@@ -130,6 +130,7 @@ test("an owner builds, checks, publishes and changes a menu", async ({ page, bro
   await link("Paneer Tikka").click();
   await button("Delete this dish").click();
   await button("Yes, delete").click();
+  await expect(page).toHaveURL(/\/menu$/);
   await expect(link("Paneer Tikka")).toHaveCount(0);
   await visitor.reload();
   await expect(visitor.getByRole("button", { name: /^Add/ })).toHaveCount(0);

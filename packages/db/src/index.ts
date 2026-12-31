@@ -13,3 +13,4 @@ export {
   type SiteStyle,
 } from "./restaurants";
 export { getPublishedMenu, type PublishedMenu } from "./menus";
+export { getOrderingStatus } from "./orders";

@@ -7,5 +7,5 @@ export default async function HomePage({ params }: PageProps<"/s/[slug]">) {
   const { slug } = await params;
   const site = await loadSite(slug);
   if (!site) notFound();
-  return <Home view={siteView(site.restaurant, site.menu, site.soldOut, await siteBase(slug))} />;
+  return <Home view={siteView(site, await siteBase(slug))} />;
 }

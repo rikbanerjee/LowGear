@@ -1,9 +1,9 @@
 # Restaurant MVP — Dev Build Plan
 
 Companion to [PLAN.md](./PLAN.md) (the what and why). This file is the **how**: milestones, tickets, acceptance checks and the order to build in.
-Branch: `restaurant-mvp` · Last updated: 2026-12-26
+Branch: `restaurant-mvp` · Last updated: 2026-12-31
 
-MVP scope: **(1)** personalized website with ordering and card payment, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering, **(5)** owner copilot (web chat, then SMS).
+MVP scope: **(1)** personalized website with ordering, paid at pickup first, **(2)** web chat ordering assistant, **(3)** home-screen install + order alerts, **(4)** agent-callable ordering, **(5)** owner copilot (web chat, then SMS).
 
 ---
 
@@ -22,13 +22,12 @@ MVP scope: **(1)** personalized website with ordering and card payment, **(2)** 
 - Done: M0-1 to M0-5, M0-7, M1-1 to M1-6.
 - Done apart from the notes: M2-1 (email link sign-in works; Google is built but off and untested until keys exist), M2-2 (logo and cover come with uploads in M2-5).
 - Partly done: M1-7 (two tenants with full menus, modifiers and hours; photos wait for upload in M2-5).
-- Next: M2-10 menu import, then M2-5 photo upload, then M4 ordering.
-- Done 2026-12-29: hosted Supabase project `lowgear` (us-east-1, free plan) has all six migrations. They were applied through Supabase's own tool, so its history uses different version numbers from the file names. Before using `supabase db push`, line them up with `supabase migration repair`.
+- Next: M2-10 menu import, then M2-5 photo upload, then M5 alerts.
+- Done 2026-12-29: hosted Supabase project `lowgear` (us-east-1, free plan) has the first six migrations; `20261230000000_order_flow` still has to be applied. They were applied through Supabase's own tool, so its history uses different version numbers from the file names. Before using `supabase db push`, line them up with `supabase migration repair`.
 - Decisions made in M1:
   - Customers belong to one restaurant, so no restaurant can see where else someone orders.
   - Sold-out is live and separate from publishing; staff can flip it but can't change prices.
   - Allergens can be "not stated", which is different from "none". Never show it as allergen free.
-  - Orders have a `tax_cents` field. How each restaurant's tax rate is set is still to be decided before M4-4.
 - Done 2026-12-26: M2-3, M2-4, M2-6, M2-7, M2-8.
   - Publishing always goes through a review page that lists every change, prices first. A price that drops below 60% or rises above 160% of the old one, or becomes $0, is highlighted. If the menu changes while the owner is reading, they have to look again.
   - Prices are read digit by digit into cents. Anything unclear, such as "16,99", is refused instead of guessed.
@@ -41,8 +40,15 @@ MVP scope: **(1)** personalized website with ordering and card payment, **(2)** 
   - Three styles: Bohemian (Marigold House), Coastal (Tamarind Cove), Bold (Night Dough). Owners pick one in admin with a live preview (part of M2-6), choose colors, and write their own headline, story, shout-out and questions.
   - Text colors are worked out from the background, so any two colors an owner picks stay readable.
   - Partly done: M3-3 (search and dietary filters left).
-  - The order page says the order has not been sent and gives the phone number. Replace that with checkout in M4.
   - The pictures in `apps/web/public/site-art/demo` are stand-ins. Real dish and owner photos come with M2-5; reviews and "Pick a time" from the designs are not built yet.
+- Done 2026-12-31, paid at pickup: M4-1 to M4-5, M4-7 to M4-9, M4-18, M4-19, and M4-10 without cards.
+  - All rules are in SQL (`20261230000000_order_flow.sql`), in one transaction per order. The website calls `place_order()` with the public key, so the web server needs no secret key.
+  - An order is only taken while an order screen is on, can be heard and has checked in within 60 seconds. This and the 6 and 15 minute steps are worked out whenever someone looks, so there is no scheduled job that can fail.
+  - The customer's browser keeps one key per order until it has an answer. Resending, reloading or a second tab can't make a second order. Every tap on the order screen names the step it starts from, so it can be resent too.
+  - The screen polls every 5 seconds instead of using Realtime: fewer parts that can fail. That is about 7,000 small requests per restaurant per 10-hour day, so look at it again around ten restaurants.
+  - The order screen is at `/board/{slug}` and can be added to a home screen. Kitchen tablets sign in with a 6-digit code from the email.
+  - Limits against fake orders: 5 an hour per phone number, 25 unanswered per restaurant, $500 of food per order. Add a CAPTCHA if that isn't enough.
+  - Left: tested in Chrome only, so try it on a real iPad (sound, staying awake, home screen) before the pilot; M4-6 receipts; search in order history; M4-11 to M4-13; the 3-minute call of M4-17.
 - Added 2026-12-26: card payment (M4-14 to M4-16), missed-order alarm (M4-17), tablet check (M4-18), portion counts (M4-19).
 - Needs Rik: a hosted Supabase project (with the two email templates in `supabase/templates`, the site address in the redirect allow list, and an email provider), M0-6 (connect the repo to a Vercel account), Google sign-in keys (optional), M9-7 (A2P 10DLC registration), a Stripe account with Connect, a Twilio account for alarm calls.
 - `packages/ordering-tools` and `packages/copilot` get created with M6 and M9 rather than sitting empty.
@@ -146,7 +152,7 @@ M0 Foundations
 | M4-18 | Tablet check (S) | Board check-in every 30 s to `board_sessions`; no check-in for 2 min in opening hours → pause with a reason + alert; auto-resume; screen wake lock; big "You're offline" banner on the board | Turning off the tablet's Wi-Fi pauses ordering; turning it on resumes |
 | M4-19 | Portion counts (M) | `online_remaining` and optional daily reset. One atomic update at placement, so two people can't buy the last one; returned on expiry, reject or cancel. "Only 3 left" on the site; staff can edit counts | 20 simultaneous orders for 5 portions give exactly 5 orders |
 
-Build order inside M4: M4-1 to M4-8, then M4-14 to M4-16, then M4-17 to M4-19, then the rest. **No live orders before M4-17 and M4-18 pass.**
+Build order inside M4 (changed 2026-12-30): everything with pay at pickup first, card payment (M4-14 to M4-16) last. **No live orders before M4-17 and M4-18 pass.**
 
 **★ Pilot-ready checkpoint (MVP 1):** a restaurant runs real, paid pickup orders for a week with none missed.
 

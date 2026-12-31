@@ -27,7 +27,7 @@ Then sign in at http://localhost:3000/admin. Sign-in emails aren't really sent; 
 
 ## Check it
 
-`pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm e2e` (add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to include sign-up) · `pnpm db:test`
+`pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm e2e` (add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `DB_URL` to include sign-up and orders; needs `psql`) · `pnpm db:test`
 
 After a migration, run `pnpm db:types`. CI fails if the types are out of date. After changing `seed.sql`, run `pnpm demo:data` with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` set.
 

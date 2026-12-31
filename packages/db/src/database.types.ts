@@ -3,6 +3,39 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      board_sessions: {
+        Row: {
+          id: string;
+          last_seen: string;
+          restaurant_id: string;
+          started_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: string;
+          last_seen?: string;
+          restaurant_id: string;
+          started_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          last_seen?: string;
+          restaurant_id?: string;
+          started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "board_sessions_restaurant_id_fkey";
+            columns: ["restaurant_id"];
+            isOneToOne: false;
+            referencedRelation: "restaurants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       branding: {
         Row: {
           accent_color: string;
@@ -232,6 +265,7 @@ export type Database = {
           is_available: boolean;
           name: string;
           photo_url: string | null;
+          portions_left: number | null;
           position: number;
           price_cents: number;
           restaurant_id: string;
@@ -246,6 +280,7 @@ export type Database = {
           is_available?: boolean;
           name: string;
           photo_url?: string | null;
+          portions_left?: number | null;
           position?: number;
           price_cents: number;
           restaurant_id: string;
@@ -259,6 +294,7 @@ export type Database = {
           is_available?: boolean;
           name?: string;
           photo_url?: string | null;
+          portions_left?: number | null;
           position?: number;
           price_cents?: number;
           restaurant_id?: string;
@@ -537,6 +573,7 @@ export type Database = {
       };
       order_items: {
         Row: {
+          counted: boolean;
           id: string;
           line_total_cents: number | null;
           menu_item_id: string;
@@ -551,6 +588,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          counted?: boolean;
           id?: string;
           line_total_cents?: never;
           menu_item_id: string;
@@ -564,6 +602,7 @@ export type Database = {
           unit_price_cents: number;
         };
         Update: {
+          counted?: boolean;
           id?: string;
           line_total_cents?: never;
           menu_item_id?: string;
@@ -606,9 +645,12 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"];
           pickup_time: string | null;
           ready_estimate: string | null;
+          reason: string | null;
+          request_hash: string;
           restaurant_id: string;
           source: Database["public"]["Enums"]["order_source"];
           status: Database["public"]["Enums"]["order_status"];
+          status_at: string;
           status_token: string;
           subtotal_cents: number;
           tax_cents: number;
@@ -627,9 +669,12 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"];
           pickup_time?: string | null;
           ready_estimate?: string | null;
+          reason?: string | null;
+          request_hash?: string;
           restaurant_id: string;
           source?: Database["public"]["Enums"]["order_source"];
           status?: Database["public"]["Enums"]["order_status"];
+          status_at?: string;
           status_token?: string;
           subtotal_cents: number;
           tax_cents?: number;
@@ -647,9 +692,12 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"];
           pickup_time?: string | null;
           ready_estimate?: string | null;
+          reason?: string | null;
+          request_hash?: string;
           restaurant_id?: string;
           source?: Database["public"]["Enums"]["order_source"];
           status?: Database["public"]["Enums"]["order_status"];
+          status_at?: string;
           status_token?: string;
           subtotal_cents?: number;
           tax_cents?: number;
@@ -722,10 +770,12 @@ export type Database = {
           menu_version: number | null;
           name: string;
           ordering_paused: boolean;
+          paused_until: string | null;
           phone: string | null;
           pickup_minutes: number;
           slug: string;
           status: Database["public"]["Enums"]["restaurant_status"];
+          tax_percent: number;
           timezone: string;
         };
         ComputedFields: never;
@@ -741,10 +791,12 @@ export type Database = {
           menu_version?: number | null;
           name: string;
           ordering_paused?: boolean;
+          paused_until?: string | null;
           phone?: string | null;
           pickup_minutes?: number;
           slug: string;
           status?: Database["public"]["Enums"]["restaurant_status"];
+          tax_percent?: number;
           timezone?: string;
         };
         Update: {
@@ -759,10 +811,12 @@ export type Database = {
           menu_version?: number | null;
           name?: string;
           ordering_paused?: boolean;
+          paused_until?: string | null;
           phone?: string | null;
           pickup_minutes?: number;
           slug?: string;
           status?: Database["public"]["Enums"]["restaurant_status"];
+          tax_percent?: number;
           timezone?: string;
         };
         Relationships: [];
@@ -808,12 +862,32 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      board_feed: { Args: { live: boolean; session: string; target: string }; Returns: Json };
+      cancel_order_by_token: { Args: { token: string }; Returns: boolean };
       create_restaurant: {
         Args: { name: string; slug: string; timezone: string };
         Returns: string;
       };
       draft_menu: { Args: { target: string }; Returns: Json };
+      find_order: { Args: { key: string; slug: string }; Returns: Json };
       get_order_by_token: { Args: { token: string }; Returns: Json };
+      move_order: {
+        Args: {
+          from_status: Database["public"]["Enums"]["order_status"];
+          minutes?: number;
+          target_order: string;
+          to_status: Database["public"]["Enums"]["order_status"];
+          why?: string;
+        };
+        Returns: Json;
+      };
+      order_history: { Args: { day?: string; target: string }; Returns: Json };
+      ordering_status: { Args: { target: string }; Returns: Json };
+      pause_ordering: {
+        Args: { minutes?: number; paused: boolean; target: string };
+        Returns: undefined;
+      };
+      place_order: { Args: { request: Json; slug: string }; Returns: Json };
       publish_menu: { Args: { target: string }; Returns: number };
       reorder_menu: { Args: { ids: string[]; target: string }; Returns: undefined };
       replace_opening_hours: { Args: { hours: Json; target: string }; Returns: undefined };
@@ -823,10 +897,12 @@ export type Database = {
         Returns: string;
       };
       set_item_available: { Args: { available: boolean; target_item: string }; Returns: undefined };
+      set_item_portions: { Args: { portions: number; target_item: string }; Returns: undefined };
       set_modifier_available: {
         Args: { available: boolean; target_modifier: string };
         Returns: undefined;
       };
+      set_ready_time: { Args: { ready_at: string; target_order: string }; Returns: boolean };
       slug_taken: { Args: { candidate: string }; Returns: boolean };
       sold_out_ids: { Args: { target: string }; Returns: string[] };
     };

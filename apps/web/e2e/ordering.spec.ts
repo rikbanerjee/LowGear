@@ -37,11 +37,10 @@ test("a customer builds an order with required choices", async ({ page }) => {
   await expect(page.getByText("$38.98")).toHaveCount(2);
 
   // Nobody should think this was sent.
-  await expect(page.getByText("This order hasn't been sent to the restaurant.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Call/ })).toHaveAttribute(
-    "href",
-    "tel:+15085550103",
-  );
+  await expect(
+    page.getByText(/This order hasn't been sent|Nothing can be ordered here/),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Send to the kitchen/ })).toHaveCount(0);
 });
 
 test("a sold-out dish can be read about but not ordered", async ({ page }) => {

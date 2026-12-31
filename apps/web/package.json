@@ -11,6 +11,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/bricolage-grotesque": "^6.0.3",
     "@fontsource/caveat": "^6.0.0",
     "@fontsource/hind": "^6.0.0",
     "@fontsource/outfit": "^6.0.0",

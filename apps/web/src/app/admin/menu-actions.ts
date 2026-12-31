@@ -11,7 +11,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRestaurant } from "@/lib/admin";
-import { loadPublishReview, missingBeforeLaunch } from "@/lib/menu-admin";
+import { loadMenu, loadPublishReview, missingBeforeLaunch } from "@/lib/menu-admin";
 import type { FormState } from "./actions";
 
 const NOT_ALLOWED = "Only an owner or manager can change this.";
@@ -252,16 +252,52 @@ export async function setAvailable(
 }
 
 export async function setPaused(slug: string, paused: boolean): Promise<boolean> {
-  const r = await requireRestaurant(slug);
-  if (!r.canEdit) return false;
-  const { data, error } = await r.client
-    .from("restaurants")
-    .update({ ordering_paused: paused })
-    .eq("id", r.id)
-    .select("id");
+  const { client, id } = await requireRestaurant(slug);
+  const { error } = await client.rpc("pause_ordering", { target: id, paused });
   if (error) console.error("pause failed", error.code, error.message);
   revalidatePath(`/admin/r/${slug}`, "layout");
-  return !error && data.length === 1;
+  return !error;
+}
+
+export interface LiveDish {
+  id: string;
+  name: string;
+  available: boolean;
+  /** How many are left to sell, or null when nobody is counting. */
+  portions: number | null;
+}
+
+/** For the order screen, which loads it again after every change. */
+export async function listDishes(slug: string): Promise<LiveDish[]> {
+  const { sections } = await loadMenu(slug);
+  return sections.flatMap((s) =>
+    s.menu_items.map((d) => ({
+      id: d.id,
+      name: d.name,
+      available: d.is_available,
+      portions: d.portions_left,
+    })),
+  );
+}
+
+/** "Only this many left". Null stops counting. */
+export async function setPortions(
+  slug: string,
+  id: string,
+  portions: number | null,
+): Promise<boolean> {
+  if (portions !== null && !(Number.isInteger(portions) && portions >= 0 && portions <= 999)) {
+    return false;
+  }
+  const { client } = await requireRestaurant(slug);
+  const { error } = await client.rpc("set_item_portions", {
+    target_item: id,
+    // The generated types don't know that this one may be null.
+    portions: portions as number,
+  });
+  if (error) console.error("portions failed", error.code, error.message);
+  revalidatePath(`/admin/r/${slug}`, "layout");
+  return !error;
 }
 
 export async function publish(slug: string, _prev: FormState, form: FormData): Promise<FormState> {

@@ -13,18 +13,13 @@ import {
 } from "@lowgear/ordering";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { DishDialog } from "./dish-dialog";
+import { useLastOrder } from "./last-order";
+import { readSaved, useSaved, writeSaved } from "./saved";
 
 interface CartContext extends ReturnType<typeof priceCart> {
+  slug: string;
   menu: Menu;
   soldOut: ReadonlySet<string>;
   paused: boolean;
@@ -33,6 +28,7 @@ interface CartContext extends ReturnType<typeof priceCart> {
   /** Adds straight away, or opens the dish when it needs choices. */
   quickAdd: (item: MenuItem) => void;
   setQuantity: (lineId: string, quantity: number) => void;
+  clear: () => void;
 }
 
 const Context = createContext<CartContext | null>(null);
@@ -43,15 +39,13 @@ export function useCart(): CartContext {
   return cart;
 }
 
-const EMPTY = "[]";
-const CHANGED = "lowgear-cart";
-/** Used when the browser blocks storage, such as in some private windows. */
-const memory = new Map<string, string>();
-
 /** Saved carts come from the browser, so anything that doesn't fit is thrown away. */
-function parseCart(raw: string): CartLine[] {
+function parseCart(raw: string | null): CartLine[] {
   try {
-    return cartLineSchema.array().max(100).parse(JSON.parse(raw));
+    return cartLineSchema
+      .array()
+      .max(100)
+      .parse(JSON.parse(raw ?? "[]"));
   } catch {
     return [];
   }
@@ -59,34 +53,12 @@ function parseCart(raw: string): CartLine[] {
 
 function useSavedCart(slug: string) {
   const key = `lowgear-cart-${slug}`;
-  const read = useCallback(() => {
-    try {
-      return localStorage.getItem(key) ?? EMPTY;
-    } catch {
-      return memory.get(key) ?? EMPTY;
-    }
-  }, [key]);
-  const subscribe = useCallback((notify: () => void) => {
-    addEventListener("storage", notify);
-    addEventListener(CHANGED, notify);
-    return () => {
-      removeEventListener("storage", notify);
-      removeEventListener(CHANGED, notify);
-    };
-  }, []);
-  const raw = useSyncExternalStore(subscribe, read, () => EMPTY);
+  const raw = useSaved(key);
   const lines = useMemo(() => parseCart(raw), [raw]);
   const update = useCallback(
-    (change: (lines: CartLine[]) => CartLine[]) => {
-      const next = JSON.stringify(change(parseCart(read())));
-      try {
-        localStorage.setItem(key, next);
-      } catch {
-        memory.set(key, next);
-      }
-      dispatchEvent(new Event(CHANGED));
-    },
-    [key, read],
+    (change: (lines: CartLine[]) => CartLine[]) =>
+      writeSaved(key, JSON.stringify(change(parseCart(readSaved(key))))),
+    [key],
   );
   return [lines, update] as const;
 }
@@ -119,6 +91,7 @@ export function CartProvider({
 
   const cart: CartContext = {
     ...priced,
+    slug,
     menu,
     soldOut,
     paused,
@@ -137,6 +110,7 @@ export function CartProvider({
               l.id === lineId ? { ...l, quantity: Math.min(quantity, MAX_QUANTITY) } : l,
             ),
       ),
+    clear: () => update(() => []),
   };
 
   return (
@@ -218,9 +192,23 @@ export function AddButton({
 
 /** Stays at the bottom of the screen once something is in the order. */
 export function OrderBar({ base }: { base: string }) {
-  const { count, subtotalCents, menu } = useCart();
-  const onOrderPage = usePathname().endsWith("/order");
-  if (count === 0 || onOrderPage) return null;
+  const { slug, count, subtotalCents, menu } = useCart();
+  const last = useLastOrder(slug);
+  const path = usePathname();
+  if (path.endsWith("/order") || /\/o\/[^/]+$/.test(path)) return null;
+  // Without an account or an email, this is how someone finds their order again.
+  if (count === 0) {
+    return last ? (
+      <div className="sticky bottom-0 z-20 bg-deep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Link
+          href={`${base}/o/${last.token}`}
+          className="mx-auto flex min-h-14 max-w-xl items-center justify-center rounded-site border-2 border-on-deep px-5 text-lg font-bold text-on-deep"
+        >
+          See your order, no. {last.number}
+        </Link>
+      </div>
+    ) : null;
+  }
   return (
     <div className="sticky bottom-0 z-20 bg-deep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <Link

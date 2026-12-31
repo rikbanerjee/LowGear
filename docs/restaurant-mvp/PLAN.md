@@ -9,7 +9,7 @@ This is the single plan for the MVP: what we're building and why. It includes th
 A platform where a restaurant onboards itself, adds its menu, and gets a fast, personalized website that takes orders and can be ordered from by people **and by AI agents**. The core goal: dead-simple menu upload, plus a copilot for owners who aren't technical.
 
 **MVP (decided 2026-12-19):**
-1. **Personalized restaurant website with ordering** — onboarding with **menu upload from a photo**, admin portal, branded public site, pickup ordering **with card payment online**, staff order board with a safety net for missed orders (section 2.8). Includes portion counts, customer contact capture, simple upsells and basic sales numbers.
+1. **Personalized restaurant website with ordering** — onboarding with **menu upload from a photo**, admin portal, branded public site, pickup ordering **paid at the counter first, with card payment online to follow**, staff order board with a safety net for missed orders (section 2.8). Includes portion counts, customer contact capture, simple upsells and basic sales numbers.
 2. **Web chat ordering assistant** — helps customers build an order, routed through the LowGear gateway to the cheapest model that works.
 3. **Home-screen install + order alerts** — the site installs like an app (PWA) and sends web push for order status.
 4. **Agent-callable ordering** — each restaurant's menu and ordering exposed to AI assistants (MCP + API + structured data).
@@ -61,8 +61,8 @@ A platform where a restaurant onboards itself, adds its menu, and gets a fast, p
 - "Order online" link: an onboarding step helps the owner add it to their Google Business Profile.
 
 ### 2.4 Ordering rules (MVP)
-- Pickup only, ASAP or a time slot within opening hours; guest checkout with phone or email.
-- **Card payment online is the default** (Apple Pay and Google Pay included). Pay at pickup is an option the owner can switch on.
+- Pickup only, ASAP or a time slot later the same day; guest checkout with name and phone. The kitchen has to be open to take any order.
+- **Pay at pickup first** (decided 2026-12-30). Card payment online (Apple Pay and Google Pay included) comes after the order flow has proven itself.
 - The server re-prices the cart from the published menu and live availability before confirming; amounts are integer cents; names and prices are snapshotted into the order.
 - **Idempotency key** on order placement so retries never create duplicate tickets or double charges.
 - **Portion counts (optional, per item):** "12 biryanis online tonight" counts down with each order and stops at zero. Portions are taken when the customer checks out, and returned if the payment fails, or the order is rejected or cancelled. This counts online orders only: it can't see walk-in sales, so the owner sets aside an online amount. No ingredient inventory.
@@ -92,7 +92,7 @@ The web chat assistant and external AI agents use **the same set of tools** in `
 **Subscription, no commission on orders** — a selling point against marketplace apps that take a cut of every order.
 
 1. **Restaurant → LowGear:** Stripe Billing (Checkout + Customer Portal). A verified webhook is the only writer of `subscriptions`; features are gated by plan, checked server-side.
-2. **Customer → Restaurant:** card payment through Stripe Connect, in the MVP.
+2. **Customer → Restaurant:** card payment through Stripe Connect, after pay at pickup.
    - **Direct charges on the restaurant's own Stripe account**, with Stripe setting and collecting its fee from the restaurant and carrying the losses. We take no application fee. (This replaces the earlier "Express" note: with that setup we would owe Stripe's fees ourselves.)
    - The restaurant pays Stripe's standard rate, 2.9% + 30¢ per US card payment (checked 2026-12-26). **Always say this in the pitch:** "no order fees" means none from us.
    - **Hold first, charge on accept.** The card is only authorized at checkout and charged when staff accept. A rejected or missed order releases the hold, so there's no refund to wait for.
@@ -138,7 +138,9 @@ An online order nobody sees is the fastest way to lose a restaurant. These ship 
 
 Calls don't need A2P 10DLC registration, but texts do. So the alarm works by phone call from day one, and texts join once registration clears.
 
-**Tablet check.** The order board checks in every 30 seconds. If no board has checked in for 2 minutes during opening hours, online ordering pauses and the owner is contacted. It resumes by itself when a board is back, unless a person paused it. The board also keeps the tablet's screen awake.
+**Tablet check.** The order board checks in every 5 seconds, and only while its sound works. If no board has checked in for 60 seconds, online ordering stops. It resumes by itself when a board is back, unless a person paused it. The board also keeps the tablet's screen awake.
+
+**Built 2026-12-30:** the ringing board, the 6 and 15 minute steps and the tablet check. **Not built:** the call and text at 3 minutes (needs Twilio) and the backup email (needs Resend). Until then, someone has to be near the screen.
 
 **Every pause has a reason** (owner, missed order, tablet offline), shown to the owner in plain words, with one tap to resume.
 
@@ -372,7 +374,7 @@ Talk to 5–10 owners before the MVP is finished. These conversations are also t
 2. **Domain** for restaurant sites (`{slug}.<domain>`).
 3. **First phone channel** — SMS by default; the pilot owner's habits decide.
 4. ~~Site designs~~ — decided 2026-12-26: Bohemian, Coastal and Bold. Designs for checkout, order status, order board, missed-order alert, menu from a photo, owner chat and sales were added 2026-12-29 and wait for Rik's OK.
-5. **Sales tax** — owners enter their own meals tax rate, with a suggested one? Needed before card payment, because the charged total has to be right.
+5. ~~Sales tax~~ — built 2026-12-30: each restaurant sets its own rate, starting at 7%. In Massachusetts that is 6.25% plus the 0.75% local option, so check it against the restaurant's register.
 6. **Tips** — offer a tip at checkout?
 
 Deferred until after the MVP: tier prices, and whether AI features sit in every tier.
@@ -383,7 +385,7 @@ Node.js LTS + pnpm · Docker + Supabase CLI · Vercel account · Resend account 
 
 ## 13. Immediate next steps
 1. Rik: pick the site designs, domain and pilot restaurant; open the Stripe and Twilio accounts; start A2P 10DLC registration; begin the owner conversations.
-2. Build, in this order: M2-10 menu import → M2-5 photos → M4 checkout, order board and safety net → M5 alerts. The AI chat, agent ordering and owner copilot follow once real orders are flowing.
+2. Built 2026-12-30: checkout, order board and safety net, paid at pickup. Next, in this order: M2-10 menu import → M2-5 photos → M5 alerts and the alarm call → card payment. The AI chat, agent ordering and owner copilot follow once real orders are flowing.
 
 ---
 

@@ -14,10 +14,17 @@ export default async function OrderPage({ params }: PageProps<"/s/[slug]/order">
   const base = await siteBase(slug);
   return (
     <>
-      <SiteHeader view={siteView(site.restaurant, site.menu, site.soldOut, base)} />
+      <SiteHeader view={siteView(site, base)} />
       <main className="mx-auto max-w-xl px-5 pt-7 pb-12">
         <h1 className="display text-4xl text-title-on-page">Your order</h1>
-        <OrderReview base={base} phone={site.restaurant.phone} />
+        <OrderReview
+          base={base}
+          restaurant={site.restaurant.name}
+          phone={site.restaurant.phone}
+          timeZone={site.restaurant.timezone}
+          menuVersion={site.version}
+          ordering={site.ordering}
+        />
       </main>
     </>
   );

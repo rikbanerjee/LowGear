@@ -34,9 +34,12 @@ export default async function PreviewPage({ params, searchParams }: PageProps<"/
     restaurant.site.accentColor = look.data.accent_color;
   }
   const [own, { sections, groups }] = await Promise.all([loadDraft(slug), loadMenu(slug)]);
-  const gone = [...sections.flatMap((s) => s.menu_items), ...groups.flatMap((g) => g.modifiers)]
-    .filter((x) => !x.is_available)
-    .map((x) => x.id);
+  const gone = [
+    ...sections
+      .flatMap((s) => s.menu_items)
+      .filter((d) => !d.is_available || d.portions_left === 0),
+    ...groups.flatMap((g) => g.modifiers).filter((m) => !m.is_available),
+  ].map((x) => x.id);
   const shown = own
     ? { menu: own, soldOut: new Set(gone) }
     : findDemoMenu(SAMPLES[restaurant.site.style]);
@@ -49,8 +52,14 @@ export default async function PreviewPage({ params, searchParams }: PageProps<"/
           Sample dishes, until your menu is in
         </p>
       )}
-      <SiteFrame restaurant={restaurant} menu={shown.menu} soldOut={shown.soldOut} base="">
-        <Home view={siteView(restaurant, shown.menu, shown.soldOut, "")} />
+      <SiteFrame
+        restaurant={restaurant}
+        menu={shown.menu}
+        soldOut={shown.soldOut}
+        paused={restaurant.orderingPaused}
+        base=""
+      >
+        <Home view={siteView({ restaurant, ordering: null, ...shown }, "")} />
       </SiteFrame>
     </div>
   );

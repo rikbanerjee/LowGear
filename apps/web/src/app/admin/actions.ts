@@ -68,6 +68,11 @@ export async function saveDetails(
       address: z.string().min(5, "Enter your address.").max(300, "That address is too long."),
       phone: z.string().regex(/^\+?[\d\s().-]{7,20}$/, "Enter a valid phone number."),
       timezone,
+      tax_percent: z
+        .string()
+        .regex(/^\d{1,2}(\.\d{1,3})?$/, "Enter the meals tax as a number, like 7 or 6.25.")
+        .transform(Number)
+        .refine((n) => n <= 20, "Check the meals tax. It can't be more than 20%."),
       cuisine: z.string().max(60, "Keep the food type under 60 characters."),
       description: z.string().max(300, "Keep the description under 300 characters."),
     })
@@ -75,6 +80,7 @@ export async function saveDetails(
       address: text(form, "address"),
       phone: text(form, "phone"),
       timezone: text(form, "timezone"),
+      tax_percent: text(form, "tax_percent").replace(/\s*%$/, ""),
       cuisine: text(form, "cuisine"),
       description: text(form, "description"),
     });

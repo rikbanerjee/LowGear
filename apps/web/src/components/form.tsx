@@ -4,11 +4,17 @@ import type { ComponentProps, ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { buttonClass, inputClass } from "./form-styles";
 
-export function SubmitButton({ children }: { children: ReactNode }) {
+export function SubmitButton({
+  pending: busy = "Saving…",
+  children,
+}: {
+  pending?: string;
+  children: ReactNode;
+}) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className={buttonClass}>
-      {pending ? "Saving…" : children}
+      {pending ? busy : children}
     </button>
   );
 }

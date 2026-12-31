@@ -10,23 +10,20 @@ export function SiteFrame({
   restaurant,
   menu,
   soldOut,
+  paused,
   base,
   children,
 }: {
   restaurant: Restaurant;
   menu: Menu;
   soldOut: ReadonlySet<string>;
+  paused: boolean;
   base: string;
   children: ReactNode;
 }) {
   return (
     <div className="site flex flex-col" style={siteTheme(restaurant.site)}>
-      <CartProvider
-        slug={restaurant.slug}
-        menu={menu}
-        soldOutIds={[...soldOut]}
-        paused={restaurant.orderingPaused}
-      >
+      <CartProvider slug={restaurant.slug} menu={menu} soldOutIds={[...soldOut]} paused={paused}>
         <div className="flex-1">{children}</div>
         <OrderBar base={base} />
       </CartProvider>
